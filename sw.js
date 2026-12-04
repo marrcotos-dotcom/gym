@@ -19,9 +19,19 @@ self.addEventListener('fetch', function(e){
   var page = e.request.mode === 'navigate';
   if (page && !/\/app\.html$/.test(url.pathname)) return;
   var key = page ? 'app.html' : e.request;
+  var own = url.origin === location.origin;
+  // config.js (посилання на скрипт) — завжди з мережі, кеш лише без зв'язку: нове посилання діє з першого ж відкриття
+  if (own && /\/config\.js$/.test(url.pathname)){
+    e.respondWith(fetch(e.request, { cache: 'no-store' }).then(function(r){
+      if (r && r.ok) caches.open(CACHE).then(function(c){ c.put(e.request, r.clone()); });
+      return r;
+    }).catch(function(){ return caches.match(e.request); }));
+    return;
+  }
   e.respondWith(caches.open(CACHE).then(function(c){
     return c.match(key, { ignoreSearch: page }).then(function(hit){
-      var net = fetch(e.request).then(function(r){ if (r && (r.ok || r.type === 'opaque')) c.put(key, r.clone()); return r; });
+      // фонове оновлення повз HTTP-кеш браузера (GitHub віддає файли з кешем на 10 хв)
+      var net = fetch(own ? new Request(e.request, { cache: 'no-cache' }) : e.request).then(function(r){ if (r && (r.ok || r.type === 'opaque')) c.put(key, r.clone()); return r; });
       if (hit){ e.waitUntil(net.catch(function(){})); return hit; }   // з кешу одразу, оновлення — у фоні
       return net;
     });
