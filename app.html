@@ -469,6 +469,24 @@ input:focus-visible, textarea:focus-visible{outline:none;}
 .chips-n button{border:1.5px solid var(--border); background:var(--surface); border-radius:16px; padding:5px 11px; font-size:12.5px; font-weight:700; color:var(--secondary);}
 .chips-n button:active{transform:scale(.95);}
 .sync.off{color:var(--amber-tx);}
+/* ── результат тижня і календар тренувань (04.12) ── */
+.wr-top{display:flex; align-items:center; gap:14px; margin-bottom:14px;}
+.wr-pct{flex-shrink:0;} .wr-pct b{display:block; font-family:var(--display); font-size:34px; line-height:1;} .wr-pct small{display:block; font-size:12px; font-weight:700; color:var(--secondary); margin-top:4px;}
+.wr-bar{flex:1; height:12px; border-radius:6px; background:var(--sunk); overflow:hidden;} .wr-bar i{display:block; height:100%; border-radius:6px; background:var(--green);}
+.wr-st .bs em.up, .wr-all b.up{color:var(--green-dark, var(--green));} .wr-st .bs em.dn{color:var(--red);}
+.wr-cap{font-size:12px; font-weight:600; color:var(--muted); margin:10px 2px 0;}
+.wr-cap svg{width:14px; height:14px; vertical-align:-2px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+.wr-ch{display:flex; align-items:flex-end; gap:6px; height:74px; margin:16px 0 4px;}
+.wr-ch button{flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; height:100%; border:none; background:none; padding:0; font:700 10.5px 'Manrope',system-ui,sans-serif; color:var(--muted); cursor:pointer;}
+.wr-ch button i{display:block; width:100%; min-height:3px; border-radius:5px 5px 2px 2px; background:var(--cal2);}
+.wr-ch button.dl i{background:var(--amber-line);} .wr-ch button.on i{background:var(--green); box-shadow:inset 0 0 0 1.5px var(--ink-line);} .wr-ch button.on{color:var(--primary);}
+.wr-actions{display:flex; gap:10px; margin-top:14px;} .wr-actions .btn{flex:1;}
+.wr-all{font-size:12.5px; font-weight:600; color:var(--secondary); padding:0 4px 4px; line-height:1.5;} .wr-all b{color:var(--primary);}
+.bc-d.miss{box-shadow:inset 0 0 0 1.5px var(--red);} .bc-d.plan{background:none; border:2px dashed var(--border);} .bc-d.dim{opacity:.45;}
+.bc-d.l1 > i{background:var(--cal1);} .bc-d.l2 > i{background:var(--cal2);} .bc-d.l3 > i{background:var(--cal3);} .bc-d.l4 > i{background:var(--cal4);} .bc-d.dl > i{background:var(--amber-line);}
+.bc-d small{font-size:9.5px; font-weight:700; color:var(--muted); line-height:1;}
+.wc-sel{width:100%; height:44px; margin:2px 0 12px; padding:0 12px; border-radius:12px; border:2px solid var(--ink-line, var(--border)); background:var(--surface); color:var(--primary); font:700 15px 'Manrope',system-ui,sans-serif;}
+.wc-leg{display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:10px; font-size:11.5px; font-weight:700; color:var(--secondary);} .wc-leg i{display:inline-block; width:12px; height:5px; border-radius:2px; margin-right:5px; vertical-align:2px;}
 
 /* ── порівняння з минулим разом ── */
 .cmp{padding:12px 16px; border-radius:var(--r-md); background:var(--sunk);}
@@ -3764,6 +3782,7 @@ function renderWeek(){
   view = 'week';
   var out = [], d = W.deload || {}, g = weekStats();
   out.push(wkNavHtml());
+  out.push(weekResultHtml());
 
   // 1. втома / легкий тиждень
   if (d.active){
@@ -3826,6 +3845,7 @@ function renderWeek(){
   el('weekView').innerHTML = out.join('');
   each('.wk-go', el('weekView'), function(b){ b.addEventListener('click', function(){ wkGo(+b.getAttribute('data-go')); }); });
   if (el("wkPickBtn")) el("wkPickBtn").addEventListener('click', openWkPick);
+  bindWeekResult();
 
   if (el('dlOn')) el('dlOn').addEventListener('click', function(){ setDeload(true, this); });
   if (el('dlOff')) el('dlOff').addEventListener('click', function(){ setDeload(false, this); });
@@ -3835,6 +3855,199 @@ function renderWeek(){
       weekSel = (weekSel && weekSel.t === t && weekSel.k === key) ? null : { t: t, k: key }; renderWeek(); } });
   each('.grp li', el('weekView'), function(n){
     n.addEventListener('click', function(){ var k = n.getAttribute('data-g'); weekSel = (weekSel && weekSel.t === 'g' && weekSel.k === k) ? null : { t: 'g', k: k }; renderWeek(); });
+  });
+}
+
+/* ─── результат тижня: виконання плану, підходи, тоннаж, тренування, час — і порівняння з минулим тижнем ───
+   Дані з календаря (кожне тренування: підходи, план, тоннаж, виконання за формулою тижневого підсумку таблиці);
+   відкрите тренування — наживо з полів. */
+function liveDay(){
+  var o = { s: 0, p: 0, t: 0, sc: 0 };
+  W.exercises.forEach(function(x, i){
+    var live = (i === idx && view === 'workout' && el('sets')) ? readSets() : x.reps;
+    var wts = wtsOf(x.dispWeight, x.ws), n = setsOf(x), tw = num(x.targetWeight), tg = x.targetReps || [];
+    o.p += n;
+    o.t += volW(x.spec, wts, undefined, live);
+    live.forEach(function(r, k){
+      var rr = num(r); if (!(rr > 0)) return;
+      o.s++;
+      if (k < n && x.spec) o.sc += setScore_(x.spec, wts[k] || 0, rr, tw, tg[k] || x.spec.lo || rr);
+    });
+  });
+  return o;
+}
+function calDays(){
+  var C = W.cal || {}, list = (C.days || []).map(function(x){ return Object.assign({}, x); });
+  list.forEach(function(x){
+    if (x.d !== W.dateStr || !W.exercises) return;
+    var L = liveDay();
+    x.s = L.s; x.p = L.p; x.t = Math.round(L.t); x.sc = L.sc;
+    x.ex = W.exercises.filter(function(e){ return repsNums(e.reps).length; }).map(function(e){ return e.name; });
+    if (L.s > 0) x.st = 'done'; else if (x.st === 'done') x.st = x.d < todayLocal() ? 'missed' : 'plan';
+  });
+  return list;
+}
+/** Підсумок набору днів. Виконання плану — за тренуваннями, що вже мали бути (майбутні не тягнуть відсоток вниз). */
+function daysSum(list){
+  var o = { n: list.length, done: 0, gone: 0, s: 0, p: 0, pGone: 0, t: 0, sc: 0, m: 0, mN: 0 };
+  list.forEach(function(x){
+    if (x.st === 'done') o.done++;
+    if (x.st !== 'plan'){ o.gone++; o.pGone += x.p || 0; }
+    o.s += x.s || 0; o.p += x.p || 0; o.t += x.t || 0; o.sc += x.sc || 0;
+    if (x.m > 0){ o.m += x.m; o.mN++; }
+  });
+  o.pct = o.pGone ? o.sc / o.pGone : null;
+  o.avgM = o.mN ? Math.round(o.m / o.mN) : null;
+  return o;
+}
+function fmtT(kg){ return kg >= 10000 ? fmtW(Math.round(kg / 100) / 10) + ' т' : fmtN(kg) + ' кг'; }
+function dPct(a, b){ if (!(b > 0)) return null; return (a - b) / b * 100; }
+function dTxt(v, unit){ if (v == null) return ''; var a = Math.round(Math.abs(v)); return (a < 1 ? '±0' : (v > 0 ? '+' : '−') + a) + (unit || ''); }
+function weekResultHtml(){
+  if (!W || !W.cal || !ISO_D.test(W.dateStr)) return '';
+  var all = calDays(), k = wkKey(W.dateStr);
+  var cur = all.filter(function(x){ return wkKey(x.d) === k; }).sort(function(a, b){ return a.d < b.d ? -1 : 1; });
+  if (!cur.length) return '';
+  var S = daysSum(cur);
+  // чесне порівняння: стільки ж перших тренувань минулого тижня, скільки в цьому вже минуло
+  var prevAll = all.filter(function(x){ return wkKey(x.d) === k - 7; }).sort(function(a, b){ return a.d < b.d ? -1 : 1; });
+  var full = S.gone >= S.n, P = prevAll.length ? daysSum(full ? prevAll : prevAll.slice(0, Math.max(1, S.gone))) : null;
+  var nCmp = Math.min(S.gone, prevAll.length);
+  var cmpCap = !P || !S.gone ? '' : full ? 'Порівняно з минулим тижнем' : nCmp === 1 ? 'Порівняно з першим тренуванням минулого тижня' : 'Порівняно з першими ' + nCmp + ' тренуваннями минулого тижня';
+  var pct = S.pct == null ? null : Math.round(Math.min(1, S.pct) * 100);
+  var dpct = P && P.pct != null && pct != null ? pct - Math.round(Math.min(1, P.pct) * 100) : null;
+  var cls = function(v){ return v == null ? '' : v > 0.5 ? 'up' : v < -0.5 ? 'dn' : ''; };
+  var tile = function(l, v, sub, sc){ return '<div class="bs"><small>' + l + '</small><b>' + v + '</b>' + (sub ? '<em class="' + (sc || '') + '">' + sub + '</em>' : '') + '</div>'; };
+  var dS = P ? S.s - P.s : null, dT = P ? dPct(S.t, P.t) : null;
+  var recs = ((W.rec && W.rec.items) || []).filter(function(x){ return x.fresh && wkKey(x.date) === k && x.date !== W.dateStr; }).length;
+  if (wkKey(W.dateStr) === k) W.exercises.forEach(function(x){ if (prsOf(x, num(x.dispWeight), x.reps, x.ws).length) recs++; });
+  // тоннаж по тижнях (останні 8 до цього): стовпчик — тиждень, дотик відкриває його
+  var byW = {}; all.forEach(function(x){ var kk = wkKey(x.d); if (kk > k) return; var e = byW[kk] || (byW[kk] = { t: 0, dl: false }); e.t += x.t || 0; if (x.dl) e.dl = true; });
+  var ks = Object.keys(byW).map(Number).sort(function(a, b){ return a - b; }).slice(-8), maxT = 1;
+  ks.forEach(function(kk){ maxT = Math.max(maxT, byW[kk].t); });
+  var bars = ks.length > 1 ? '<div class="wr-ch" role="group" aria-label="Тоннаж по тижнях">' + ks.map(function(kk){
+    var e = byW[kk];
+    return '<button type="button" data-k="' + kk + '" class="' + (kk === k ? 'on' : '') + (e.dl ? ' dl' : '') + '" aria-label="' + esc(wkLabel(kk) + ': ' + fmtT(e.t)) + '">' +
+      '<i style="height:' + Math.max(4, e.t / maxT * 56).toFixed(0) + 'px"></i>' + (+dayStr(kk).slice(8)) + '.' + dayStr(kk).slice(5, 7) + '</button>';
+  }).join('') + '</div>' : '';
+  // за весь час
+  var A = daysSum(all.filter(function(x){ return x.d <= todayLocal() || x.st === 'done'; }));
+  var first = all.filter(function(x){ return x.st === 'done'; })[0];
+  var allTxt = A.done ? 'За весь час' + (first ? ' (з ' + fmtShort(first.d) + ')' : '') + ': <b>' + A.done + '</b> ' + plural(A.done, 'тренування', 'тренування', 'тренувань') +
+    ' · <b>' + fmtN(A.s) + '</b> ' + plural(A.s, 'підхід', 'підходи', 'підходів') + ' · <b>' + fmtT(A.t) + '</b>' +
+    (W.cal.streak ? ' · серія <b>' + W.cal.streak + '</b> ' + plural(W.cal.streak, 'тиждень', 'тижні', 'тижнів') + ' без пропусків' : '') : '';
+  return '<div class="section" style="margin-top:28px"><div class="lbl-row"><span class="lbl">Результат тижня</span><span class="hint">' + S.done + ' з ' + S.n + ' ' + plural(S.n, 'тренування', 'тренувань', 'тренувань') + '</span></div>' +
+    '<div class="wk-card card">' +
+      '<div class="wr-top"><div class="wr-pct"><b>' + (pct == null ? '—' : pct + '%') + '</b><small>виконано плану' + (dpct != null ? ' · <span class="' + cls(dpct) + '">' + dTxt(dpct, ' п.') + '</span>' : '') + '</small></div>' +
+        '<div class="wr-bar" aria-hidden="true"><i style="width:' + (pct || 0) + '%"></i></div></div>' +
+      '<div class="bd-stats wr-st">' +
+        tile('Підходи', S.s + '<i>/ ' + S.p + '</i>', dS == null ? '' : dTxt(dS) + ' до минулого', cls(dS)) +
+        tile('Тоннаж', esc(fmtT(S.t)), dT == null ? '' : dTxt(dT, '%') + ' до минулого', cls(dT)) +
+        tile('Тренування', S.done + '<i>/ ' + S.n + '</i>', S.gone > S.done ? 'пропущено ' + (S.gone - S.done) : '', S.gone > S.done ? 'dn' : '') +
+        tile('Час у залі', S.avgM ? esc(fmtMin(S.avgM)) : '—', S.avgM ? 'у середньому' : '', '') +
+      '</div>' +
+      (recs ? '<div class="wr-cap">' + ICO.trophy + ' ' + recs + ' ' + plural(recs, 'рекорд', 'рекорди', 'рекордів') + ' за тиждень</div>' : '') +
+      (cmpCap ? '<div class="wr-cap">' + esc(cmpCap) + '. Виконання плану — за тренуваннями, що вже минули: пропущене рахується як 0%.</div>' : '') +
+      bars +
+      '<div class="wr-actions"><button type="button" class="btn" id="wkCalBtn">Календар тренувань</button></div>' +
+    '</div>' +
+    (allTxt ? '<div class="wr-all">' + allTxt + '</div>' : '') + '</div>';
+}
+function bindWeekResult(){
+  if (el('wkCalBtn')) el('wkCalBtn').addEventListener('click', function(){ openWcal(W.dateStr.slice(0, 7), ''); });
+  each('.wr-ch button', el('weekView'), function(b){
+    b.addEventListener('click', function(){
+      var kk = +b.getAttribute('data-k'), w = wkList().filter(function(x){ return x.k === kk; })[0];
+      if (!w || kk === wkKey(W.dateStr)) return;
+      view = 'week'; WK_HOP = true; load(wkPick(w), { soft: true });
+    });
+  });
+}
+
+/* ─── календар тренувань (як «Календар» у «Тілі»): місяць, кожен день — тренування; фільтр по вправі;
+   підсумок місяця і сон / сили в дні тренувань ─── */
+var WCAL = { m: '', ex: '' };
+function openWcal(m, ex){
+  WCAL.m = m || todayLocal().slice(0, 7); WCAL.ex = ex || '';
+  if (!BODY.data) bodyPrefetch();
+  el('sheetTitle').textContent = 'Календар тренувань';
+  el('sheetSub').textContent = '';
+  drawWcal();
+  openSheet();
+}
+function drawWcal(){
+  var all = calDays(), by = {}; all.forEach(function(x){ by[x.d] = x; });
+  var today = todayLocal(), tN = dayNum(today), exN = WCAL.ex ? norm(WCAL.ex) : '';
+  var y = +WCAL.m.slice(0, 4), mo = +WCAL.m.slice(5, 7);
+  var from = dayNum(WCAL.m + '-01'), to = Date.UTC(y, mo, 1) / 86400000 - 1;
+  var lead = (new Date(from * 86400000).getUTCDay() + 6) % 7;
+  var firstM = all.length ? all[0].d.slice(0, 7) : today.slice(0, 7), lastM = all.length ? all[all.length - 1].d.slice(0, 7) : today.slice(0, 7);
+  if (lastM < today.slice(0, 7)) lastM = today.slice(0, 7);
+  var canPrev = WCAL.m > firstM, canNext = WCAL.m < lastM;
+  var hasEx = function(x){ return !exN || (x.ex || []).some(function(n){ return norm(n) === exN; }); };
+  // вправи для фільтра — за частотою
+  var cnt = {}; all.forEach(function(x){ (x.ex || []).forEach(function(n){ cnt[n] = (cnt[n] || 0) + 1; }); });
+  var names = Object.keys(cnt).sort(function(a, b){ return cnt[b] - cnt[a] || (a < b ? -1 : 1); });
+  var g = ['пн','вт','ср','чт','пт','сб','нд'].map(function(t){ return '<div class="bc-wd">' + t + '</div>'; }).join('');
+  for (var i = 0; i < lead; i++) g += '<div></div>';
+  var month = [];
+  for (var d = from; d <= to; d++){
+    var ds = dayStr(d), x = by[ds], cls = 'bc-d', sub = '';
+    if (x){
+      month.push(x);
+      if (x.st === 'done'){ cls += ' has' + (x.dl ? ' dl' : ' l' + calLevel(x.s)); sub = x.s + ' п.'; if (!hasEx(x)) cls += ' dim'; }
+      else if (x.st === 'missed' || x.st === 'skip'){ cls += ' miss'; if (exN) cls += ' dim'; }
+      else if (x.st === 'plan') cls += ' plan';
+    } else if (d > tN) cls += ' fut';
+    if (ds === today) cls += ' today';
+    if (ds === W.dateStr) cls += ' on';
+    var lbl = fmtDate(ds) + (x ? ', ' + (x.st === 'done' ? x.s + ' ' + plural(x.s, 'підхід', 'підходи', 'підходів') : x.st === 'plan' ? 'заплановано' : 'пропущено') : '');
+    g += '<button type="button" class="' + cls + '" data-d="' + ds + '"' + (x ? '' : ' disabled') + ' aria-label="' + esc(lbl) + '"><i></i><b>' + (+ds.slice(8)) + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</button>';
+  }
+  var gone = month.filter(function(x){ return x.d <= today || x.st === 'done'; });
+  var M = daysSum(gone), MX = gone.filter(function(x){ return x.st === 'done' && hasEx(x); });
+  var tl = function(l, v, u, sub){ return '<div class="bs"><small>' + l + '</small><b>' + v + (u && v !== '—' ? '<i>' + u + '</i>' : '') + '</b>' + (sub ? '<em>' + sub + '</em>' : '') + '</div>'; };
+  var tiles;
+  if (exN){
+    // вправа: скільки разів і як змінився прогнозований 1ПМ за місяць
+    var st = (W.strength || []).filter(function(s){ return norm(s.name).indexOf(exN) === 0; })[0], ser = st ? (st.series || []).filter(function(p){ return p.d >= dayStr(from) && p.d <= dayStr(to); }) : [];
+    var lastX = all.filter(function(x){ return x.st === 'done' && hasEx(x); }).pop();
+    tiles = tl('Разів за місяць', String(MX.length), '', '') +
+      tl('Останній раз', lastX ? esc(fmtShort(lastX.d)) : '—', '', '') +
+      tl('1ПМ на кінець', ser.length ? esc(fmtW(ser[ser.length - 1].e1)) : '—', 'кг', ser.length > 1 ? esc(sgnKg(ser[ser.length - 1].e1 - ser[0].e1) + ' кг за місяць') : '') +
+      tl('Підходів у дні з нею', fmtN(MX.reduce(function(a, x){ return a + x.s; }, 0)), '', '');
+  } else {
+    tiles = tl('Тренувань', String(M.done), 'з ' + month.length, M.gone > M.done ? 'пропущено ' + (M.gone - M.done) : (month.length > M.gone ? 'ще ' + (month.length - M.gone) + ' попереду' : '')) +
+      tl('Виконано плану', M.pct == null ? '—' : String(Math.round(Math.min(1, M.pct) * 100)), '%', '') +
+      tl('Тоннаж', esc(fmtT(M.t)), '', M.s ? fmtN(M.s) + ' ' + plural(M.s, 'підхід', 'підходи', 'підходів') : '') +
+      tl('Час у залі', M.avgM ? esc(fmtMin(M.avgM)) : '—', '', M.avgM ? 'у середньому' : '');
+  }
+  // сон і сили у дні тренувань (з «Тіла»)
+  var wellRows = '';
+  if (BODY.data){
+    var bb = bodyByDay(), days = (exN ? MX : gone.filter(function(x){ return x.st === 'done'; })).map(function(x){ return x.d; });
+    wellRows = BWELL.map(function(w){
+      var c = [0, 0, 0], n = 0;
+      days.forEach(function(dd){ var e = bb[dd]; if (e && e[w[0]] != null){ c[e[w[0]]]++; n++; } });
+      if (!n) return '';
+      return '<div>' + w[1] + '</div><span title="' + esc(w[2].map(function(t, i){ return t + ' ' + c[i]; }).join(' · ')) + '">' + c.map(function(v, i){ return v ? '<i style="flex:' + v + ';background:var(--wl' + i + ')"></i>' : ''; }).join('') + '</span>';
+    }).join('');
+  }
+  var html = '<select class="wc-sel" id="wcEx" aria-label="Вправа"><option value="">Усі вправи</option>' +
+      names.map(function(n){ return '<option value="' + esc(n) + '"' + (norm(n) === exN ? ' selected' : '') + '>' + esc(n) + ' · ' + cnt[n] + '</option>'; }).join('') + '</select>' +
+    '<div class="bc-nav"><button type="button" class="icon-btn" id="wcPrev" aria-label="Попередній місяць"' + (canPrev ? '' : ' disabled') + '><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>' +
+    '<b>' + esc(['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][mo - 1] + ' ' + y) + '</b>' +
+    '<button type="button" class="icon-btn" id="wcNext" aria-label="Наступний місяць"' + (canNext ? '' : ' disabled') + '><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>' +
+    '<div class="bc-g">' + g + '</div>' +
+    '<div class="wc-leg"><span><i style="background:var(--cal1)"></i>до 9 підходів</span><span><i style="background:var(--cal2)"></i>10–15</span><span><i style="background:var(--cal3)"></i>16–21</span><span><i style="background:var(--cal4)"></i>22+</span><span><i style="background:var(--amber-line)"></i>легкий</span><span><i style="background:none;box-shadow:inset 0 0 0 1.5px var(--red)"></i>пропущено</span></div>' +
+    '<div class="bc-sum"><div class="bd-stats">' + tiles + '</div>' +
+    (wellRows ? '<div class="lbl" style="margin-top:14px">Сон і сили в дні тренувань</div><div class="bc-st" style="margin-top:6px">' + wellRows + '</div>' : '') + '</div>';
+  el('sheetList').innerHTML = html;
+  el('wcEx').addEventListener('change', function(){ WCAL.ex = this.value; drawWcal(); });
+  el('wcPrev').addEventListener('click', function(){ if (canPrev){ WCAL.m = dayStr(from - 1).slice(0, 7); drawWcal(); } });
+  el('wcNext').addEventListener('click', function(){ if (canNext){ WCAL.m = dayStr(to + 1).slice(0, 7); drawWcal(); } });
+  each('.bc-d[data-d]', el('sheetList'), function(b){
+    b.addEventListener('click', function(){ if (b.disabled) return; closeSwap(); view = 'workout'; load(b.getAttribute('data-d')); window.scrollTo(0, 0); });
   });
 }
 
@@ -4157,7 +4370,7 @@ function calHtml(){
       if (n > tn && !(x && x.st === 'plan')){ cells.push('<span class="cal-c out"></span>'); continue; }
       var cls = 'cal-c';
       if (x && x.st === 'done') cls += x.dl ? ' dl' : ' l' + calLevel(x.s);
-      else if (x && x.st === 'missed') cls += ' miss';
+      else if (x && (x.st === 'missed' || x.st === 'skip')) cls += ' miss';
       else if (x && x.st === 'plan') cls += ' plan';
       if (ds === today) cls += ' today';
       if (calSel === ds) cls += ' sel';
@@ -4165,14 +4378,14 @@ function calHtml(){
     }
   }
   var since = dayStr(tn - 90), n90 = C.days.filter(function(x){ return x.st === 'done' && x.d >= since && x.d <= today; }).length;
-  var missed = C.days.filter(function(x){ return x.st === 'missed' && x.d >= since; }).length;
+  var missed = C.days.filter(function(x){ return (x.st === 'missed' || x.st === 'skip') && x.d >= since; }).length;
   var info = 'Торкнись дня';
   if (calSel){
     var y = by[calSel], wd = WD_SHORT[(new Date(dayNum(calSel) * 86400000).getUTCDay() + 6) % 7];
     info = '<b>' + wd + ', ' + esc(fmtDate(calSel)) + '</b>';
     if (!y) info += '<span>відпочинок</span>';
     else if (y.st === 'done') info += '<span>' + y.s + ' ' + plural(y.s, 'підхід', 'підходи', 'підходів') + (y.m ? ' · ' + esc(fmtMin(y.m)) : '') + (y.dl ? ' · легке' : '') + '</span>';
-    else if (y.st === 'missed') info += '<span>пропущено (' + esc(y.day) + ')</span>';
+    else if (y.st === 'missed' || y.st === 'skip') info += '<span>пропущено (' + esc(y.day) + ')</span>';
     else info += '<span>заплановано (' + esc(y.day) + ')</span>';
     if (y && y.st !== 'plan' || (y && y.d === W.dateStr)) info += '<button type="button" class="link" id="calOpen">відкрити →</button>';
   }
