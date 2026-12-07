@@ -1589,7 +1589,11 @@ body.resting{padding-bottom:calc(196px + var(--tabh));}
 .ms-ch{display:block; width:100%; height:auto;}
 .ms-ch .band{fill:var(--green-tint);} .ms-ch .gl{stroke:var(--border); stroke-width:1;}
 .ms-ch .ax{font:700 10px 'Manrope',system-ui,sans-serif; fill:var(--muted);}
-.ms-ch .b.l1{fill:var(--wk1);} .ms-ch .b.l2{fill:var(--cal3);} .ms-ch .b.l3{fill:var(--cal4);} .ms-ch .b.l4{fill:#F6A04D;}
+:root{--mz1:#E9C23A; --mz2:#8FCFA4; --mz3:#1E7A4B; --mz4:#E8735A;}
+:root[data-theme="dark"]{--mz1:#D9B43C; --mz2:#2F7A52; --mz3:#7FE0A8; --mz4:#F0846C;}
+:root[data-accent="pink"]{--mz2:#F2A9C6; --mz3:#B23A6E;}
+:root[data-accent="pink"][data-theme="dark"]{--mz2:#8E3A63; --mz3:#F39BC2;}
+.ms-ch .b.l1{fill:var(--mz1);} .ms-ch .b.l2{fill:var(--mz2);} .ms-ch .b.l3{fill:var(--mz3);} .ms-ch .b.l4{fill:var(--mz4);}
 .ms-ch .b.dl{fill:var(--amber-line);} .ms-ch .b.live{fill:var(--plan-bar); stroke:var(--faint); stroke-width:1; stroke-dasharray:2 2;}
 .ms-leg{display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:4px; font-size:11.5px; font-weight:700; color:var(--secondary);}
 .ms-leg span{display:inline-flex; align-items:center; gap:5px;} .ms-leg i{width:10px; height:10px; border-radius:3px;}
@@ -1666,7 +1670,7 @@ body.resting{padding-bottom:calc(196px + var(--tabh));}
   <div class="sum">
     <div><b id="sumEx">0</b><span>вправ</span></div>
     <div><b id="sumSets">0</b><span>підходів</span></div>
-    <div><b id="sumVol">0</b><span>кг</span></div>
+    <div><b id="sumPct">—</b><span>виконання плану</span></div>
   </div>
   <div class="done-cmp" id="doneCmp"></div>
   <div class="done-prs" id="donePrs"></div>
@@ -2438,7 +2442,6 @@ function prsOf(ex, w0, reps, ws){
   if (atLeast.length && mine > best) out.push({ t: 'Рекорд повторень: ' + mine + (w > 0 ? ' з ' + fmtW(w) + ' кг' : '') });
   var vol = sessVol(spec, wts, undefined, reps);
   var maxV = maxOf(past.map(function(e){ return sessVol(spec, histW(e), e.bwLoad, e.reps); }));
-  if (vol > maxV) out.push({ t: 'Рекорд об\'єму: ' + fmtN(vol) + ' кг' });
   return out;
 }
 function paintPrs(ex, w, reps, ws){
@@ -2825,7 +2828,7 @@ function render(){
     '</div>' +
     '<div class="panel"><div class="lbl-row"><span class="lbl">Аналітика</span></div>' +
       '<div class="stats card">' +
-        '<div><div class="st-k">Об\'єм</div><div class="st-v" id="volV">0<span>кг</span></div></div>' +
+        '<div><div class="st-k">Виконання плану</div><div class="st-v" id="pctV">—</div></div>' +
       '</div>' +
       '<div id="nextBox"></div>' +
     '</div>' +
@@ -3021,10 +3024,9 @@ function updateStats(){
   el('wField').classList.toggle('need', total > 0 && !w && !ws.some(has) && !(ex.spec && (ex.spec.bw || ex.spec.optW)));
 
   var vol = volW(ex.spec, wtsOf(w, ws), undefined, reps), sc = exScore(ex, w, reps);
-  el('volV').innerHTML = vol > 0 ? fmtN(vol) + '<span>кг</span>' : (total > 0 ? fmtN(total) + '<span>повт.</span>' : '0<span>кг</span>');
   if (el('pctV')) el('pctV').textContent = sc.any ? Math.round(sc.pct * 100) + '%' : '—';
   // до першого підходу аналітиці нічого показати — панель не займає місця
-  var ap = el('volV').closest('.panel'); if (ap) ap.classList.toggle('hidden', !(total > 0));
+  var ap = el('pctV').closest('.panel'); if (ap) ap.classList.toggle('hidden', !(total > 0));
 
   paintPrs(ex, w, reps, ws);
   paintNext(ex, w, reps, ws);
@@ -3126,7 +3128,8 @@ function refreshPalette(){
   var v = cssVar;
   HEAT = [ { max: 0.49, c: v('--heat0'), t: '0' }, { max: 4.49, c: v('--heat1'), t: '1–4' }, { max: 9.49, c: v('--heat2'), t: '5–9' },
     { max: 14.49, c: v('--heat3'), t: '10–14' }, { max: 999, c: v('--heat4'), t: '15+' } ];
-  WKL = [ { c: v('--fig-muscle'), t: '0' }, { c: v('--wk1'), t: 'мало 1–5' }, { c: v('--cal3'), t: 'норма 6–9' }, { c: v('--cal4'), t: 'оптимум 10–19' }, { c: '#F6A04D', t: 'забагато 20+' } ];
+  // зони м'язів: кожна — свій колір (мало — жовтий, норма — світло-зелений, оптимум — насичений зелений, забагато — кораловий), 07.12
+  WKL = [ { c: v('--fig-muscle'), t: '0' }, { c: v('--mz1'), t: 'мало 1–5' }, { c: v('--mz2'), t: 'норма 6–9' }, { c: v('--mz3'), t: 'оптимум 10–19' }, { c: v('--mz4'), t: 'забагато 20+' } ];
   LVL = [ { min: 0.8, c: v('--lvl1'), t: 'основний' }, { min: 0.45, c: v('--lvl2'), t: 'допоміжний' }, { min: 0, c: v('--lvl3'), t: 'частково' } ];
   FIG = { skin: v('--fig-skin'), hair: v('--fig-hair'), muscle: v('--fig-muscle'), body: v('--fig-body'), line: v('--fig-line'), sel: v('--fig-sel'),
     hi: v('--fig-hi'), lo: v('--fig-lo'), shadow: v('--fig-shadow') };
@@ -4220,13 +4223,11 @@ function renderDone(){
   exs.forEach(function(x){
     var w = num(x.dispWeight), any = false;
     x.reps.forEach(function(r){ if (num(r) > 0){ sets++; any = true; } });
-    vol += volW(x.spec, wtsOf(x.dispWeight, x.ws), undefined, x.reps);
     if (any) exDone++;
     pctSum += exScore(x, w, x.reps).pct; pctN++;
   });
   countTo(el('sumEx'), exDone, '');
   countTo(el('sumSets'), sets, '');
-  countTo(el('sumVol'), vol, '');
   if (el('sumPct')) countTo(el('sumPct'), pctN ? pctSum / pctN * 100 : 0, '%');
   el('doneSub').textContent = W.dayName + ' · ' + fmtDate(W.dateStr) + (exDone < exs.length ? ' · пропущено ' + (exs.length - exDone) : '');
   var prHtml = [];
@@ -4263,9 +4264,7 @@ function doneCmpHtml(){
     rows.push('<div class="dc-r"><span class="dc-n">' + esc(shortName(x.name)) + '</span><b>' + esc(now) + '</b><span class="dc-d">' + d + '</span></div>');
   });
   if (!rows.length) return '';
-  var tot = any ? '<div class="dc-tot">Об\'єм у вправах, які можна порівняти: <b>' + fmtN(tv) + ' кг</b> · було ' + fmtN(tpv) + ' кг · <b class="' +
-    (tv - tpv > 0.5 ? 'up' : tv - tpv < -0.5 ? 'dn' : '') + '">' + esc(sgn(Math.round(tv - tpv), ' кг')) + '</b></div>' : '';
-  return '<div class="lbl" style="margin-bottom:6px">Порівняно з минулим разом</div>' + rows.join('') + tot;
+  return '<div class="lbl" style="margin-bottom:6px">Порівняно з минулим разом</div>' + rows.join('');
 }
 
 function countTo(node, target, suffix){
