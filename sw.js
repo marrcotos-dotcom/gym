@@ -1,6 +1,6 @@
 /* Кеш апки: сторінка, силуети й шрифти відкриваються з телефона миттєво, свіжа версія тягнеться у фоні.
    Дані тренувань сюди не потрапляють — вони йдуть у таблицю через Apps Script. */
-var CACHE = 'gym-a2a931a46f';
+var CACHE = 'gym-3bdd1593f6';
 var FILES = ['app.html', 'bodies.js', 'config.js'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(FILES); }).then(function(){ return self.skipWaiting(); }));
