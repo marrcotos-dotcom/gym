@@ -1575,6 +1575,30 @@ body.resting{padding-bottom:calc(196px + var(--tabh));}
 .ln-steps{margin:8px 0 0 18px; font-size:13px; font-weight:600; line-height:1.5; color:var(--secondary);} .ln-steps li{margin-top:4px;}
 .ln-steps code{font-size:12px; background:var(--sunk); padding:1px 5px; border-radius:6px;}
 #langView .rng{margin-bottom:14px;}
+/* ═══ М'ЯЗИ (вкладка замість «Тижня») ═══ */
+.grp.ms-list{gap:2px;}
+.grp.ms-list > li{display:block; padding:0; cursor:default; border-radius:10px;}
+.grp.ms-list > li.on{background:var(--sunk);}
+.ms-b{display:grid; grid-template-columns:112px 1fr 66px; align-items:center; gap:10px; width:100%; padding:8px 6px; border:none; background:none; border-radius:10px; text-align:left; font:inherit; color:inherit; cursor:pointer;}
+.ms-bar{position:relative; height:12px; border-radius:7px; background:var(--surface); border:1.5px solid var(--ink-line); overflow:hidden;}
+.ms-bar .dn{position:absolute; left:0; top:0; bottom:0; transition:width .45s cubic-bezier(.22,1,.36,1);}
+.ms-bar .z{position:absolute; top:0; bottom:0; border-left:1px dashed var(--faint); z-index:1;}
+.ms-b .g-v{display:flex; flex-direction:column; align-items:flex-end; line-height:1.15; font-size:13.5px; font-weight:800; font-variant-numeric:tabular-nums;}
+.ms-b .g-v small{font-size:10.5px; font-weight:600; color:var(--muted); white-space:nowrap;}
+.ms-x{padding:4px 8px 12px;}
+.ms-ch{display:block; width:100%; height:auto;}
+.ms-ch .band{fill:var(--green-tint);} .ms-ch .gl{stroke:var(--border); stroke-width:1;}
+.ms-ch .ax{font:700 10px 'Manrope',system-ui,sans-serif; fill:var(--muted);}
+.ms-ch .b.l1{fill:var(--wk1);} .ms-ch .b.l2{fill:var(--cal3);} .ms-ch .b.l3{fill:var(--cal4);} .ms-ch .b.l4{fill:#F6A04D;}
+.ms-ch .b.dl{fill:var(--amber-line);} .ms-ch .b.live{fill:var(--plan-bar); stroke:var(--faint); stroke-width:1; stroke-dasharray:2 2;}
+.ms-leg{display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:4px; font-size:11.5px; font-weight:700; color:var(--secondary);}
+.ms-leg span{display:inline-flex; align-items:center; gap:5px;} .ms-leg i{width:10px; height:10px; border-radius:3px;}
+.ms-leg i.band{background:var(--green-tint); box-shadow:inset 0 0 0 1px var(--border);} .ms-leg i.dl{background:var(--amber-line);}
+.ms-leg i.live{background:var(--plan-bar); box-shadow:inset 0 0 0 1px var(--faint);}
+.grp.ms-list .ms-parts{list-style:none; margin-top:10px; display:grid; gap:5px;}
+.grp.ms-list .ms-parts li{display:flex; justify-content:space-between; gap:10px; padding:0; font-size:12.5px; font-weight:600; cursor:default;}
+.ms-parts b{font-variant-numeric:tabular-nums;}
+#weekView .rng{margin-bottom:14px;}
 </style>
 </head>
 <body>
@@ -1595,7 +1619,7 @@ body.resting{padding-bottom:calc(196px + var(--tabh));}
 
 <div class="tabs hidden" id="tabs" role="tablist">
   <button type="button" id="tabW" class="on" role="tab" aria-selected="true" title="Тренування" aria-label="Тренування"><svg class="tic" viewBox="0 0 32 32" aria-hidden="true"><path d="M11 16h10"/><rect class="a" x="6.5" y="9" width="4.5" height="14" rx="1.6"/><rect class="a" x="21" y="9" width="4.5" height="14" rx="1.6"/><rect class="f" x="3" y="12" width="3.5" height="8" rx="1.3"/><rect class="f" x="25.5" y="12" width="3.5" height="8" rx="1.3"/></svg></button>
-  <button type="button" id="tabK" role="tab" title="Тиждень" aria-label="Тиждень"><svg class="tic" viewBox="0 0 32 32" aria-hidden="true"><rect class="a" x="4.5" y="6.5" width="23" height="21" rx="4.5"/><path d="M4.5 12.5h23M11 4v5M21 4v5"/><path d="M11.5 19.5l3 3 6-6"/></svg><span class="dot hidden" id="tabDot"></span></button>
+  <button type="button" id="tabK" role="tab" title="М'язи" aria-label="М'язи"><svg class="tic" viewBox="0 0 32 32" aria-hidden="true"><circle class="a" cx="16" cy="6.5" r="3.6"/><path class="a" d="M8 12.5h16l-2.6 8h-2.6l-1 7.5h-3.6l-1-7.5h-2.6z"/><path d="M12 16.5h8"/></svg><span class="dot hidden" id="tabDot"></span></button>
   <button type="button" id="tabP" role="tab" title="Прогрес" aria-label="Прогрес"><svg class="tic" viewBox="0 0 32 32" aria-hidden="true"><rect class="a" x="5" y="19" width="5.5" height="8.5" rx="1.6"/><rect class="a" x="13.25" y="14" width="5.5" height="13.5" rx="1.6"/><rect class="a" x="21.5" y="9" width="5.5" height="18.5" rx="1.6"/><path d="M5.5 12.5l6-5 4 3 7-6M18.5 4.5h4v4"/></svg></button>
   <button type="button" id="tabG" role="tab" title="Програма" aria-label="Програма"><svg class="tic" viewBox="0 0 32 32" aria-hidden="true"><rect class="a" x="6" y="5.5" width="20" height="23" rx="4"/><rect class="f" x="11.5" y="3" width="9" height="5" rx="2"/><path d="M11 14h10M11 19h10M11 24h6"/></svg><span class="dot hidden" id="tabGDot"></span></button>
   <button type="button" id="tabB" role="tab" title="Тіло" aria-label="Тіло"><svg class="tic" viewBox="0 0 32 32" aria-hidden="true"><rect class="a" x="4.5" y="5" width="23" height="22.5" rx="6"/><rect class="f" x="10" y="9" width="12" height="7" rx="2.2"/><path d="M16 15.2l2-3.6"/><path d="M9.5 23.5h3M19.5 23.5h3"/></svg></button>
@@ -1648,7 +1672,7 @@ body.resting{padding-bottom:calc(196px + var(--tabh));}
   <div class="done-prs" id="donePrs"></div>
   <div class="done-acts">
     <button class="btn" id="btnAgain" type="button">Переглянути вправи</button>
-    <button class="btn pri" id="btnWeek" type="button">Підсумок тижня</button>
+    <button class="btn pri" id="btnWeek" type="button">М'язи за тиждень</button>
   </div>
 </div>
 
@@ -3075,7 +3099,7 @@ function paintBanner(){
 }
 
 /* ─── тиждень: втома, теплова карта, відносна сила ─── */
-function openWeek(){ commitCurrent(); view = 'week'; renderWeek(); window.scrollTo(0, 0); }
+function openWeek(){ commitCurrent(); view = 'week'; MUS.old = true; renderWeek(); window.scrollTo(0, 0); }
 function openWorkout(){ view = 'workout'; render(); window.scrollTo(0, 0); }
 
 /** Підходи по групах за тиждень: інші дні — з сервера, поточний день — наживо з апки. */
@@ -3792,86 +3816,192 @@ function wkGo(d){
 }
 
 var WK_HOP = false;   // перемикання тижня: блоки підстрибують, навіть коли тиждень уже в кеші
+/* ═══ М'ЯЗИ (вкладка замість «Тижня», 07.12): ефективні підходи по групах і головках за період ═══
+   Дані — Code.gs → getMuscleStats: по календарних тижнях, підхід × участь м'яза у вправі (бруси дають трицепсу 0,7 підходу).
+   Середнє за тиждень рахується по завершених тижнях періоду: поточний тиждень ще триває, легкі тижні (deload) — окремо.
+   Шкала зон — та сама, що була в «Тижні» (межі Віталія): 1–5 мало, 6–9 норма, 10–19 оптимум, 20+ забагато. */
+var MUS = { data: null, old: false, fetching: false, f: store('MusF') || '4', open: null, msg: '' };
+var MUS_RANGES = [['1', 'тиждень'], ['4', 'місяць'], ['13', '3 міс.'], ['all', 'усе']];
+var MUS_GNAME = {};   // назва групи з великої
+function musLs(res){ try { store('MusCache', JSON.stringify(res)); } catch (e) {} }
+function musFetch(cb){
+  if (MUS.fetching) return;
+  MUS.fetching = true;
+  google.script.run
+    .withSuccessHandler(function(res){ MUS.fetching = false; MUS.data = res; MUS.old = false; MUS.msg = ''; musLs(res); if (cb) cb(); })
+    .withFailureHandler(function(e){
+      MUS.fetching = false;
+      if (view !== 'week') return;
+      if (!MUS.data) el('weekView').innerHTML = '<div class="prg-empty">Помилка: ' + esc(errText(e)) + '</div>';
+      else { MUS.msg = 'Немає зв\'язку — показано останнє збережене на телефоні'; renderWeek(); }
+    })
+    .getMuscleStats(PROFILE.id);
+}
+function musMonday(ds){ var n = dayNum(ds); return dayStr(n - (new Date(n * 86400000).getUTCDay() + 6) % 7); }
+/** Тижні від першого тренування до поточного, без пропусків (тиждень без тренувань — нулі). */
+function musWeeks(){
+  var D = MUS.data, by = {};
+  if (!D || !D.weeks || !D.weeks.length) return [];
+  D.weeks.forEach(function(w){ by[w.m] = w; });
+  var cur = musMonday(todayLocal()), out = [];
+  for (var n = dayNum(D.weeks[0].m); n <= dayNum(cur); n += 7){
+    var m = dayStr(n);
+    out.push(by[m] || { m: m, n: 0, sets: 0, unk: 0, dl: false, g: {}, p: {} });
+  }
+  return out;
+}
+/** Період: які тижні в середньому (base), які показати на графіку (chart), і що поточний тиждень триває. */
+function musPeriod(all, f){
+  var cur = all.length ? all[all.length - 1] : null, done = all.slice(0, -1);
+  if (f === '1') return { base: cur ? [cur] : [], chart: all.slice(-8), live: true, label: 'цей тиждень · ще триває' };
+  var pick = f === 'all' ? done : done.slice(-(+f));
+  var base = pick.filter(function(w){ return !w.dl; });
+  var live = false;
+  if (!base.length && cur){ base = [cur]; live = true; }   // перший тиждень — інших ще немає
+  var chart = (f === 'all' ? all : all.slice(-(+f) - 1)).slice(-52);
+  var nDl = pick.length - pick.filter(function(w){ return !w.dl; }).length;
+  var label = live ? 'поки є лише цей тиждень' : base.length + ' ' + plural(base.length, 'тиждень', 'тижні', 'тижнів') + (nDl ? ' · без ' + nDl + ' легк.' : '');
+  return { base: base, chart: chart, live: live, label: label };
+}
+function musAvg(list, key, k){
+  if (!list.length) return 0;
+  var s = 0; list.forEach(function(w){ s += (w[key] && w[key][k]) || 0; });
+  return s / list.length;
+}
+function fmt1z(v){ return v > 0 && v < 0.05 ? '<0,1' : fmtW(Math.round(v * 10) / 10); }
+/** Тренд групи по тижнях: стовпчики, смуга оптимуму 10–19, поточний тиждень штрихований, легкий — бурштиновий. */
+function musTrend(weeks, g){
+  var N = weeks.length;
+  if (N < 2) return '<div class="pg-cap">Тренд з\'явиться з другого тижня.</div>';
+  var VW = 300, VH = 96, top = 8, bot = 16, h = VH - top - bot, gap = N > 26 ? 1.5 : 3, bw = (VW - gap * (N - 1)) / N;
+  var vals = weeks.map(function(w){ return (w.g && w.g[g]) || 0; }), max = Math.max(22, Math.max.apply(null, vals) * 1.08);
+  var y = function(v){ return top + h - v / max * h; };
+  var cur = musMonday(todayLocal());
+  var o = '<svg class="ms-ch" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + esc(cap1(g) + ': ефективні підходи по тижнях') + '">';
+  o += '<rect class="band" x="0" width="' + VW + '" y="' + y(20).toFixed(1) + '" height="' + (y(10) - y(20)).toFixed(1) + '"/>';
+  o += '<line class="gl" x1="0" x2="' + VW + '" y1="' + (top + h + .5) + '" y2="' + (top + h + .5) + '"/>';
+  vals.forEach(function(v, i){
+    var w = weeks[i], x0 = i * (bw + gap), hh = Math.max(v > 0 ? 2 : 0, v / max * h);
+    var cls = w.m === cur ? 'live' : w.dl ? 'dl' : 'l' + wkLvl(v);
+    if (hh > 0) o += '<rect class="b ' + cls + '" x="' + x0.toFixed(1) + '" y="' + (top + h - hh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="1.5"><title>' +
+      esc(fmtDate(w.m) + ': ' + fmt1z(v) + (w.m === cur ? ' (триває)' : w.dl ? ' (легкий)' : '')) + '</title></rect>';
+  });
+  [0, N - 1].concat(N > 6 ? [Math.floor((N - 1) / 2)] : []).forEach(function(i){
+    var ds = weeks[i].m, x0 = i * (bw + gap);
+    o += '<text class="ax" x="' + (i === 0 ? x0 : i === N - 1 ? x0 + bw : x0 + bw / 2).toFixed(1) + '" y="' + (VH - 3) + '" text-anchor="' +
+      (i === 0 ? 'start' : i === N - 1 ? 'end' : 'middle') + '">' + (+ds.slice(8, 10)) + '.' + ds.slice(5, 7) + '</text>';
+  });
+  o += '<text class="ax" x="' + VW + '" y="' + (y(20) - 2).toFixed(1) + '" text-anchor="end">20</text>';
+  o += '<text class="ax" x="' + VW + '" y="' + (y(10) + 9).toFixed(1) + '" text-anchor="end">10</text>';
+  return o + '</svg>';
+}
+/** Картка втоми / легкого тижня — лише коли є що сказати. */
+function musFatigueHtml(){
+  var d = (W && W.deload) || {};
+  if (d.active) return '<div class="wk-card card"><div class="wk-h">Легкий тиждень увімкнено</div>' +
+    '<div class="wk-p">повторення на нижній межі, вагу зменш на ' + d.pct + '%. Ці тренування не йдуть у прогресію — після них план продовжиться з останнього звичайного.</div>' +
+    (d.canApply ? '<div class="wk-actions"><button class="btn" id="dlOff" type="button">Скасувати</button></div>' : '') + '</div>';
+  if (d.suggest && !dismissed()) return '<div class="wk-card card warnc"><i class="mc mc-tired wk-cat" aria-hidden="true"></i><div class="wk-h">Схоже на втому</div>' +
+    '<div class="wk-p">Розрахунковий максимум падав два тренування поспіль:</div>' +
+    '<ul class="dl-list">' + d.items.map(function(x){ return '<li>' + esc(x.name) + '<span>−' + fmtW(x.drop) + '%</span></li>'; }).join('') + '</ul>' +
+    '<div class="wk-p" style="margin-top:10px">Часто це недосип, мало їжі або накопичена втома — особливо в дефіциті калорій. Пропоную легкий тиждень: повторення на нижній межі, вагу зменш на ' + d.pct + '%.</div>' +
+    '<div class="wk-actions">' + (d.canApply ? '<button class="btn pri" id="dlOn" type="button">Зробити тиждень легким</button>' : '<span class="wk-p">Увімкнути можна до першого підходу тренування.</span>') +
+    '<button class="btn" id="dlSkip" type="button">Не зараз</button></div></div>';
+  return '';
+}
+var MUS_ZONE = ['не тренується', 'мало', 'норма', 'оптимум', 'забагато'];
 function renderWeek(){
   if (WK_HOP){ WK_HOP = false; var wv = el('weekView'); wv.classList.remove('sk-out'); void wv.offsetWidth; wv.classList.add('sk-out'); clearTimeout(wv._skOut); wv._skOut = setTimeout(function(){ wv.classList.remove('sk-out'); }, 900); }
   show('week');
   view = 'week';
-  var out = [], d = W.deload || {}, g = weekStats();
-  out.push(wkNavHtml());
-  out.push(weekResultHtml());
-
-  // 1. втома / легкий тиждень
-  if (d.active){
-    out.push('<div class="wk-card card"><div class="wk-h">Легкий тиждень увімкнено</div>' +
-      '<div class="wk-p">повторення на нижній межі, вагу зменш на ' + d.pct + '%. Ці тренування не йдуть у прогресію — після них план продовжиться з останнього звичайного.</div>' +
-      (d.canApply ? '<div class="wk-actions"><button class="btn" id="dlOff" type="button">Скасувати</button></div>' : '') + '</div>');
-  } else if (d.suggest && !dismissed()){
-    out.push('<div class="wk-card card warnc"><i class="mc mc-tired wk-cat" aria-hidden="true"></i><div class="wk-h">Схоже на втому</div>' +
-      '<div class="wk-p">Розрахунковий максимум падав два тренування поспіль:</div>' +
-      '<ul class="dl-list">' + d.items.map(function(x){ return '<li>' + esc(x.name) + '<span>−' + fmtW(x.drop) + '%</span></li>'; }).join('') + '</ul>' +
-      '<div class="wk-p" style="margin-top:10px">Часто це недосип, мало їжі або накопичена втома — особливо в дефіциті калорій. Пропоную легкий тиждень: повторення на нижній межі, вагу зменш на ' + d.pct + '%.</div>' +
-      '<div class="wk-actions">' + (d.canApply ? '<button class="btn pri" id="dlOn" type="button">Зробити тиждень легким</button>' : '<span class="wk-p">Увімкнути можна до першого підходу тренування.</span>') +
-      '<button class="btn" id="dlSkip" type="button">Не зараз</button></div></div>');
-  } else {
-    out.push('<div class="wk-ok card">' + ICO.check + '<span>Ознак накопиченої втоми немає — прогресія йде як заплановано.</span></div>');
+  if (!MUS.data){ try { var c = JSON.parse(store('MusCache') || 'null'); if (c){ MUS.data = c; MUS.old = true; } } catch (e) {} }
+  if (!MUS.data){
+    el('weekView').innerHTML = musFatigueHtml() + ldHtml('adddc');
+    musBindFatigue();
+    musFetch(function(){ if (view === 'week') renderWeek(); });
+    return;
   }
+  if (MUS.old && !MUS.fetching) musFetch(function(){ if (view === 'week') renderWeek(); });
+  var D = MUS.data, groups = D.groups || [], all = musWeeks(), P = musPeriod(all, MUS.f);
+  // середнє за тиждень по групах і головках
+  var avgG = {}, avgP = {}, partG = {};
+  groups.forEach(function(g){
+    avgG[g[0]] = musAvg(P.base, 'g', g[0]);
+    g[1].forEach(function(k){ avgP[k] = musAvg(P.base, 'p', k); partG[k] = g[0]; });
+  });
+  // групи, яких не було ні разу за весь час, — окремим рядком унизу
+  var ever = {}; all.forEach(function(w){ Object.keys(w.g || {}).forEach(function(k){ if (w.g[k] > 0) ever[k] = 1; }); });
+  var shown = groups.filter(function(g){ return ever[g[0]]; }), never = groups.filter(function(g){ return !ever[g[0]]; });
+  var cnt = [0, 0, 0, 0, 0];
+  shown.forEach(function(g){ cnt[wkLvl(avgG[g[0]])]++; });
+  var sessions = 0, unk = 0, sets = 0; P.base.forEach(function(w){ sessions += w.n; unk += w.unk || 0; sets += w.sets || 0; });
+  var perW = P.base.length ? sessions / P.base.length : 0;
+  var col = function(k){ var g = partG[k]; if (!g || !ever[g]) return null; var L = wkLvl(avgG[g]); return L ? WKL[L].c : null; };
+  var openG = MUS.open && avgG[MUS.open] != null ? MUS.open : null;
+  var sel = openG ? (groups.filter(function(g){ return g[0] === openG; })[0] || [0, []])[1] : null;
+  var unit = MUS.f === '1' ? 'за тиждень' : 'на тиждень';
 
-  // 2. теплова карта: ефективні підходи по м'язах + підходи по групах з тижневого підсумку
-  var mu = weekMuscles(), totalDone = 0, totalPlan = 0;
-  GROUPS.forEach(function(k){ totalDone += g[k].done; totalPlan += g[k].planned; });
-  var selCat = weekSel && weekSel.t === 'c' ? grpInfo(weekSel.k) : null;
-  var selSlugs = !weekSel ? null : (weekSel.t === 'g' ? (GROUP_SLUGS[weekSel.k] || []) : selCat ? selCat.slugs : [weekSel.k]);
-  // карта фарбується за групами зі списку нижче: колір м'яза = колір смужки його групи
-  var slugGrp = {};
-  GROUPS.forEach(function(k){ (GROUP_SLUGS[k] || []).forEach(function(sl){ slugGrp[sl] = k; }); });
-  var col = function(s){ var k = slugGrp[s], L = k && g[k] ? wkLvl(g[k].done) : 0; return L ? WKL[L].c : null; };
-  var selTxt = 'Торкнись м\'яза або рядка';
-  var selInf = weekSel && weekSel.t === 's' ? musInfo(weekSel.k) : null;
-  if (weekSel && weekSel.t === 's'){ var x0 = mu[weekSel.k] || { done: 0, planned: 0 };
-    var gk = slugGrp[weekSel.k];
-    selTxt = gk && g[gk] ? cap1(gk) + ': ' + g[gk].done + ' з ' + g[gk].planned + ' підходів · ' + (selInf ? selInf.n : weekSel.k) + ' ≈ ' + fmt1(x0.done) + ' ефект.'
-      : (selInf ? selInf.n : weekSel.k) + ': ' + fmt1(x0.done) + ' ефект. підходів (не в списку груп)'; }
-  if (weekSel && weekSel.t === 'g') selTxt = cap1(weekSel.k) + ': ' + g[weekSel.k].done + ' з ' + g[weekSel.k].planned + ' підходів';
-  var selFn = selInf ? esc(selInf.f) : '';
-  if (selCat){
-    var gk2 = selCat.slugs.map(function(x){ return slugGrp[x]; }).filter(Boolean)[0];
-    selTxt = gk2 && g[gk2] ? cap1(gk2) + ': ' + g[gk2].done + ' з ' + g[gk2].planned + ' підходів' : selCat.n;
-    selFn = grpFnHtml(selCat, function(s){ var x = mu[s]; return x && x.done ? ' За тиждень ≈ ' + fmt1(x.done) + ' ефект. підходів.' : ''; });
-    if (gk2 && cap1(gk2) === selCat.n) selFn = selFn.replace(/^<b>.*?<\/b>/, '');   // назва вже є в рядку над описом
-  }
-  out.push('<div class="section" style="margin-top:40px"><div class="lbl-row"><span class="lbl">М\'язи за тиждень' + whyBtn('week') + '</span><span class="hint">' + totalDone + ' / ' + totalPlan + ' підходів</span></div>' +
-    '<div class="wk-card card">' +
-      '<div class="body-wrap" id="weekFig"></div>' +
-      '<div class="grp-sel" style="color:' + (weekSel ? 'var(--primary)' : 'var(--muted)') + '">' + esc(selTxt) + '</div>' +
-      (selFn ? '<div class="mus-fn">' + selFn + '</div>' : '') +
-      '<div class="legend wk-leg">' + WKL.map(function(h){ return '<span><i style="background:' + h.c + '"></i>' + h.t + '</span>'; }).join('') + '</div>' +
-      '<div class="grp-hd"><span>Підходи за тиждень</span><span>зроблено / план</span></div>' +
-      '<ul class="grp">' + GROUPS.map(function(k){
-        var x = g[k];
-        return '<li data-g="' + esc(k) + '" class="' + (weekSel && weekSel.t === 'g' && weekSel.k === k ? 'on' : '') + '"><span class="g-n">' + esc(cap1(k)) + '</span>' +
-          '<span class="gbar"><span class="dn" style="width:' + (x.planned ? Math.min(100, x.done / x.planned * 100) : (x.done ? 100 : 0)).toFixed(1) + '%;background:' + WKL[wkLvl(x.done)].c + '"></span></span>' +
-          '<span class="g-v">' + x.done + '<small> / ' + x.planned + '</small></span></li>';
-      }).join('') + '</ul>' +
-      '<div class="grp-note' + whyCls('week') + '">Колір — скільки підходів на групу зроблено за тиждень, однаково на коті й у списку. 1–5 — «мало», 6–9 — «норма», 10–19 — «оптимум», від 20 — «забагато» (помаранчевий): більше підходів уже погано відновлюються. У дефіциті для збереження вистачає й менше. М\'язи поза списком (прес, передпліччя, литки, передня дельта…) лишаються сірими, навіть якщо працюють допоміжно. Смужка — яку частку запланованих підходів уже зроблено. Торкнись м\'яза, щоб побачити його ефективні підходи: кожен підхід × частка участі м\'яза (основний ≈ 1, допоміжний ≈ 0,5).</div>' +
-    '</div></div>');
+  var rows = shown.map(function(g){
+    var k = g[0], v = avgG[k], L = wkLvl(v), on = openG === k;
+    var row = '<li class="ms-r' + (on ? ' on' : '') + '"><button type="button" class="ms-b" data-g="' + esc(k) + '" aria-expanded="' + on + '">' +
+      '<span class="g-n">' + esc(cap1(k)) + '</span>' +
+      '<span class="ms-bar"><i class="z" style="left:' + (6 / 25 * 100) + '%"></i><i class="z" style="left:' + (10 / 25 * 100) + '%"></i><i class="z" style="left:' + (20 / 25 * 100) + '%"></i>' +
+        '<span class="dn" style="width:' + Math.min(100, v / 25 * 100).toFixed(1) + '%;background:' + WKL[L].c + '"></span></span>' +
+      '<span class="g-v">' + fmt1z(v) + '<small>' + esc(MUS_ZONE[L]) + '</small></span></button>';
+    if (on){
+      var parts = g[1].filter(function(p){ return avgP[p] > 0 || all.some(function(w){ return w.p && w.p[p] > 0; }); });
+      row += '<div class="ms-x">' + musTrend(P.chart, k) +
+        '<div class="ms-leg"><span><i class="band"></i>оптимум 10–19</span>' + (P.chart.some(function(w){ return w.dl; }) ? '<span><i class="dl"></i>легкий тиждень</span>' : '') +
+          '<span><i class="live"></i>поточний</span></div>' +
+        (parts.length > 1 ? '<ul class="ms-parts">' + parts.map(function(p){
+          return '<li><span>' + esc(MUS_NAME[p] || p) + '</span><b>' + fmt1z(avgP[p]) + '</b></li>';
+        }).join('') + '</ul><div class="pg-cap">Частини рахуються окремо, кожна зі своєю участю, тому в сумі не дають групу.</div>' : '') +
+      '</div>';
+    }
+    return row + '</li>';
+  }).join('');
 
-  // 3. тривалість тренувань (від першого до останнього вписаного підходу)
-  out.push(durHtml());
+  el('weekView').innerHTML =
+    '<div class="prg-head"><i class="mc mc-flex pg-cat" role="img" aria-label="RIR показує біцепс"></i>' +
+      '<div class="prg-title"><b>М\'язи</b><small>Ефективні підходи ' + esc(unit) + '</small></div></div>' +
+    (MUS.msg ? '<div class="ln-note" style="margin:0 0 12px">' + esc(MUS.msg) + '</div>' : '') +
+    musFatigueHtml() +
+    '<div class="rng rng-s" id="msF" role="group" aria-label="Період">' + MUS_RANGES.map(function(r){
+      return '<button type="button" data-f="' + r[0] + '" class="' + (r[0] === MUS.f ? 'on' : '') + '" aria-pressed="' + (r[0] === MUS.f) + '">' + r[1] + '</button>';
+    }).join('') + '</div>' +
+    (all.length ? '<div class="wk-card card">' +
+      '<div class="cal-top">' +
+        '<div><b>' + cnt[3] + '</b><span>' + plural(cnt[3], 'група', 'групи', 'груп') + ' в оптимумі</span></div>' +
+        '<div><b>' + (cnt[1] + cnt[0]) + '</b><span>' + plural(cnt[1] + cnt[0], 'група', 'групи', 'груп') + ' — мало</span></div>' +
+        '<div><b>' + fmtW(Math.round(perW * 10) / 10) + '</b><span>' + (MUS.f === '1' ? 'тренувань цього тижня' : 'тренувань на тиждень') + '</span></div>' +
+      '</div>' +
+      '<div class="body-wrap" id="msFig"></div>' +
+      '<div class="legend wk-leg">' + WKL.map(function(h, i){ return '<span><i style="background:' + h.c + '"></i>' + (i ? h.t : 'нема') + '</span>'; }).join('') + '</div>' +
+      '<div class="grp-hd"><span>Група · ' + esc(P.label) + whyBtn('mus7') + '</span><span>' + esc(unit) + '</span></div>' +
+      '<ul class="grp ms-list">' + rows + '</ul>' +
+      (never.length ? '<div class="pg-cap" style="margin-top:10px">Не тренувались жодного разу: ' + esc(never.map(function(g){ return g[0]; }).join(', ')) + '.</div>' : '') +
+      (unk ? '<div class="pg-cap" style="margin-top:6px">' + unk + ' ' + plural(unk, 'підхід', 'підходи', 'підходів') + ' у вправах без карти м\'язів не враховано.</div>' : '') +
+      '<div class="grp-note' + whyCls('mus7') + '">Ефективний підхід — зроблений підхід × участь м\'яза у вправі: 3 підходи брусів дають грудям 3, трицепсу 3 × 0,7 = 2,1, передній дельті 3 × 0,55 ≈ 1,7. ' +
+        'Так рахують непрямі підходи в найбільшому огляді доза-відповідь (Pelland та ін., 67 досліджень: непрямий підхід ≈ половина прямого найкраще пояснює ріст м\'язів). ' +
+        'Група рахується за найбільшою участю серед її частин (жим лежачи — 1 підхід на груди, а не 1 + 0,6). Середнє — по завершених тижнях періоду; поточний тиждень ще триває, легкі тижні не беруться. ' +
+        'Участь м\'язів у вправах — орієнтир за біомеханікою, а не точні відсотки.</div>' +
+    '</div>' : '<div class="prg-empty">Ще немає жодного тренування з підходами.</div>');
 
-  el('weekView').innerHTML = out.join('');
-  each('.wk-go', el('weekView'), function(b){ b.addEventListener('click', function(){ wkGo(+b.getAttribute('data-go')); }); });
-  if (el("wkPickBtn")) el("wkPickBtn").addEventListener('click', openWkPick);
-  bindWeekResult();
-
+  musBindFatigue();
+  each('#msF button', el('weekView'), function(b){
+    b.addEventListener('click', function(){ MUS.f = b.getAttribute('data-f'); store('MusF', MUS.f); renderWeek(); });
+  });
+  each('.ms-b', el('weekView'), function(b){
+    b.addEventListener('click', function(){ var g = b.getAttribute('data-g'); MUS.open = MUS.open === g ? null : g; renderWeek(); });
+  });
+  if (el('msFig')) BV.mount(el('msFig'), { pair: true, caps: true, colorOf: col, sel: sel, label: 'М\'язи за період',
+    onPick: function(k){ var g = partG[k]; if (!g || !ever[g]) return; MUS.open = MUS.open === g ? null : g; renderWeek();
+      var r = el('weekView').querySelector('.ms-r.on'); if (r) r.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'nearest' }); } });
+}
+function musBindFatigue(){
   if (el('dlOn')) el('dlOn').addEventListener('click', function(){ setDeload(true, this); });
   if (el('dlOff')) el('dlOff').addEventListener('click', function(){ setDeload(false, this); });
   if (el('dlSkip')) el('dlSkip').addEventListener('click', function(){ store('DeloadSkip', W.dateStr); el('tabDot').classList.add('hidden'); renderWeek(); });
-  BV.mount(el('weekFig'), { pair: true, caps: true, colorOf: col, sel: selSlugs, label: 'М\'язи за тиждень',
-    onPick: function(k, cg){ if (!k) return; var t = cg ? 'c' : 's', key = cg || k;
-      weekSel = (weekSel && weekSel.t === t && weekSel.k === key) ? null : { t: t, k: key }; renderWeek(); } });
-  each('.grp li', el('weekView'), function(n){
-    n.addEventListener('click', function(){ var k = n.getAttribute('data-g'); weekSel = (weekSel && weekSel.t === 'g' && weekSel.k === k) ? null : { t: 'g', k: k }; renderWeek(); });
-  });
 }
 
 /* ─── результат тижня: виконання плану, підходи, тоннаж, тренування, час — і порівняння з минулим тижнем ───
@@ -4151,7 +4281,7 @@ function countTo(node, target, suffix){
 el('btnNext').addEventListener('click', function(){ var t = nextOpen(idx); if (W && t >= W.exercises.length && idx < W.exercises.length && repsNums(readSets()).length && W._doneSfx !== W.dateStr){ W._doneSfx = W.dateStr; doneSound(); } go(t, t < idx ? 'back' : 'fwd'); });
 el('btnBack').addEventListener('click', function(){ if (idx > 0) go(idx - 1, 'back'); });
 el('btnAgain').addEventListener('click', function(){ idx = 0; dir = 'back'; render(); window.scrollTo(0, 0); });
-el('btnWeek').addEventListener('click', openWeek);
+el('btnWeek').addEventListener('click', function(){ MUS.f = '1'; openWeek(); });
 el('tabW').addEventListener('click', function(){ if (view === 'week' || view === 'progress' || view === 'program' || view === 'body' || view === 'lang') openWorkout(); });
 el('tabB').addEventListener('click', function(){ if (view !== 'body') openBody(); });
 el('tabG').addEventListener('click', function(){ if (view !== 'program') openProgram(); });
