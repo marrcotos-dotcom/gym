@@ -1386,6 +1386,13 @@ body.struct-busy #exWrap, body.struct-busy .bar, body.struct-busy .tabs, body.st
 .bd-when small{font-size:12.5px; font-weight:600; color:var(--secondary);}
 .bd-when input{position:absolute; inset:0; opacity:0; width:100%; cursor:pointer;}
 .bd-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px 10px; margin-top:6px;}
+.bd-g{min-height:16px; margin:10px 2px 0; font-size:12px; font-weight:700; color:var(--secondary); line-height:1.3; font-variant-numeric:tabular-nums;}
+.bd-g b{color:var(--primary);} .bd-g.ok, .bd-g.ok b{color:var(--green-dark);} .bd-g.over, .bd-g.over b{color:var(--amber-tx);}
+.bd-links{display:inline-flex; gap:14px; margin-left:auto;}
+.bd-goals{margin-top:14px; padding:12px; border-radius:var(--r-md); background:var(--sunk);}
+.bd-goals-g{display:grid; grid-template-columns:1fr; gap:10px; margin-top:10px;}
+.bd-goals .bd-f{display:flex; align-items:center; gap:10px;} .bd-goals .bd-f > span{flex:1; margin:0; font-size:14px; color:var(--primary);} .bd-goals .bd-f .w-field{flex:0 0 150px; height:50px;} .bd-goals .bd-f .w-field input{height:50px; font-size:18px; padding:0 52px 0 14px; background:var(--surface);} .bd-goals .bd-f .w-unit{right:14px;}
+.bd-goals-a{display:flex; gap:10px; justify-content:flex-end; margin:16px 0 8px;}
 .bd-f > span{display:block; font-size:12.5px; font-weight:700; color:var(--secondary); margin-bottom:7px; padding-left:2px;}
 .bd-f .w-field{height:50px;} .bd-f .w-field input{width:100%; font-size:20px;}
 .bd-save{width:100%; margin-top:14px;}
@@ -4629,7 +4636,7 @@ function bodyFlush(){
   var same = function(a, b){ return a === b || (a !== '' && b !== '' && !isNaN(a) && !isNaN(b) && Number(a) === Number(b)); };
   var bad = BODY.bad[date] || {};
   var differs = function(k, v){ return !same(v, was(k)) && bad[k] !== v; };
-  each('.bd-f input', el('bodyView'), function(i){
+  each('.bd-f input[data-k]', el('bodyView'), function(i){
     var k = i.getAttribute('data-k'), v = i.value.replace(',', '.').replace(/\s/g, '').trim();
     if (differs(k, v)){ p[k] = v; changed = true; }
   });
@@ -4703,6 +4710,27 @@ function wellIco(i){
 }
 var BF = [['kg', 'Вага', 'кг'], ['steps', 'Кроки', ''], ['kcal', 'Калорії', 'ккал'], ['p', 'Білки', 'г'], ['f', 'Жири', 'г'], ['c', 'Вуглеводи', 'г']];
 var MAC = [['p', 'Білки', 'var(--mac-p)'], ['f', 'Жири', 'var(--mac-f)'], ['c', 'Вуглеводи', 'var(--mac-c)']];
+/* Цілі дня (07.12): кроки й білок — «від», калорії — «до» (дефіцит). Зберігаються на сервері (saveGoals). */
+var BGOAL = [['steps', 'Кроки', 'min', '', 'від'], ['kcal', 'Калорії', 'max', 'ккал', 'до'], ['p', 'Білок', 'min', 'г', 'від']];
+function goalOf(k){ var g = BODY.data && BODY.data.goals; return g && g[k] > 0 ? g[k] : null; }
+function goalHit(k, v){ var G = goalOf(k), t = BGOAL.filter(function(x){ return x[0] === k; })[0]; if (!G || v == null || !t) return null; return t[2] === 'max' ? v <= G : v >= G; }
+/** Рядок під полем: «90 / 130 г · ще 40», «✓ 2 050 / 2 200 ккал», «2 400 / 2 200 ккал · +200». */
+function goalLine(k, v){
+  var G = goalOf(k), t = BGOAL.filter(function(x){ return x[0] === k; })[0];
+  if (!G || !t) return { c: '', h: '' };
+  var u = t[3] ? ' ' + t[3] : '';
+  if (v == null) return { c: '', h: 'ціль ' + t[4] + ' ' + esc(fmtN(G)) + u };
+  var ok = goalHit(k, v), d = Math.round(Math.abs(G - v));
+  var tail = t[2] === 'max' ? (ok ? (d ? ' · лишилось ' + fmtN(d) : '') : ' · +' + fmtN(d)) : (ok ? '' : ' · ще ' + fmtN(d));
+  return { c: ok ? 'ok' : (t[2] === 'max' ? 'over' : ''), h: (ok ? '✓ ' : '') + '<b>' + esc(fmtN(v)) + '</b> / ' + esc(fmtN(G)) + u + esc(tail) };
+}
+/** У скількох днях періоду, де є значення, ціль досягнута: «ціль 5 з 7 дн.». */
+function goalDays(by, k, from, to){
+  if (!goalOf(k)) return '';
+  var n = 0, hit = 0;
+  for (var d = from; d <= to; d++){ var e = by[dayStr(d)]; if (!e || e[k] == null) continue; n++; if (goalHit(k, e[k])) hit++; }
+  return n ? 'ціль ' + hit + ' з ' + n + ' дн.' : '';
+}
 /* «Тіло» малюється одразу з пам'яті телефона, свіже з таблиці підтягується у фоні. */
 function bodyLs(res){ if (res) try { store('BodyCache', JSON.stringify(res)); } catch (e) {} }
 function bodyFetch(cb){
@@ -5111,8 +5139,16 @@ function renderBody(){
         '<button type="button" class="icon-btn" id="bdNext" aria-label="Наступний день"' + (dN >= tN ? ' disabled' : '') + '><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>' +
       '<div class="bd-grid">' + BF.map(function(f){
         return '<label class="bd-f"><span>' + f[1] + '</span><div class="w-field"><input type="text" inputmode="' + (f[0] === 'steps' ? 'numeric' : 'decimal') + '" autocomplete="off" data-k="' + f[0] + '" value="' + esc(pend[f[0]] !== undefined ? String(pend[f[0]]).replace('.', ',') : fmtV(f[0], fld(cur, f[0]))) +
-          '" placeholder="' + (f[0] === 'kcal' && cur.kcalD ? '≈ ' + fmtN(cur.kcal) : '—') + '"><span class="w-unit">' + f[2] + '</span></div></label>';
+          '" placeholder="' + (f[0] === 'kcal' && cur.kcalD ? '≈ ' + fmtN(cur.kcal) : '—') + '"><span class="w-unit">' + f[2] + '</span></div>' +
+          (goalOf(f[0]) ? (function(){ var gv = pend[f[0]] !== undefined ? (pend[f[0]] === '' ? null : Number(pend[f[0]])) : (cur[f[0]] != null ? cur[f[0]] : null), gl = goalLine(f[0], gv);
+            return '<div class="bd-g ' + gl.c + '" data-g="' + f[0] + '">' + gl.h + '</div>'; })() : '') + '</label>';
       }).join('') + '</div>' +
+      (BODY.goalOpen ? '<div class="bd-goals"><div class="bd-well-h">Цілі на день</div><div class="bd-goals-g">' + BGOAL.map(function(g){
+          var G = goalOf(g[0]);
+          return '<label class="bd-f"><span>' + g[1] + ' · ' + g[4] + '</span><div class="w-field"><input type="text" inputmode="numeric" autocomplete="off" data-goal="' + g[0] + '" value="' + (G ? G : '') + '" placeholder="—">' +
+            (g[3] ? '<span class="w-unit">' + g[3] + '</span>' : '') + '</div></label>';
+        }).join('') + '</div><div class="bd-goals-a"><button type="button" class="btn" id="bdGoalsX">Скасувати</button><button type="button" class="btn pri" id="bdGoalsOk">Зберегти</button></div>' +
+        '<div class="pg-cap">Порожнє поле — без цілі. Калорії — стеля (дефіцит), кроки й білок — мінімум.</div></div>' : '') +
             // самопочуття — частина запису дня: тап обирає, «Записати» зберігає разом з усім
       '<div class="bd-well"><div class="bd-well-h">Самопочуття</div>' + BWELL.map(function(w){
         var v = wsel[w[0]];
@@ -5123,7 +5159,7 @@ function renderBody(){
       '<div class="bd-note"><div class="bd-well-h">' +
         '<span id="bdNoteLbl" class="' + (noteOpen ? '' : 'hidden') + '">Нотатка до дня</span>' +
         '<button type="button" class="note-btn' + (noteOpen ? ' hidden' : '') + '" id="bdNoteBtn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>нотатка до дня</button>' +
-        '<button type="button" class="link" id="bdAllN">Усі нотатки' + (nNotes ? ' (' + nNotes + ')' : '') + '</button></div>' +
+        '<span class="bd-links"><button type="button" class="link" id="bdGoalsBtn">Цілі</button><button type="button" class="link" id="bdAllN">Усі нотатки' + (nNotes ? ' (' + nNotes + ')' : '') + '</button></span></div>' +
         '<textarea class="bd-note-t' + (noteOpen ? '' : ' hidden') + '" data-k="note" maxlength="1000" rows="3" placeholder="Що було за день: самопочуття, що їв, що змінив…" aria-label="Нотатка до дня">' + esc(noteNow) + '</textarea></div>' +
       '<div class="bd-msg" id="bdMsg" aria-live="polite">' + esc(BODY.msg) + '</div></div>' +
     '<div class="section"><div class="lbl-row"><span class="lbl">За період</span><span class="hint">' + esc(fmtDay(from) + ' – ' + fmtDay(tN)) + '</span></div>' +
@@ -5132,9 +5168,9 @@ function renderBody(){
         }).join('') + '</div>' +
         '<div class="bd-cmp">▲▼ — ' + esc(cmpLbl) + '</div><div class="bd-stats">' +
           st('Вага', S.kg == null ? '—' : esc(fmtW(Math.round(S.kg * 10) / 10)), S.kg == null ? '' : 'кг', S.pace == null ? '' : 'темп ' + esc(sgn2(S.pace)) + ' кг/тиж' + (pacePct == null ? '' : ' · ' + esc(pctTxt(pacePct)) + ' %'), dTag('kg', kg1), 'kg') +
-          st('Калорії', S.kcal == null ? '—' : esc(fmtN(S.kcal)), S.kcal == null ? '' : 'ккал', kSub, dTag('kcal', fmtN), 'kcal') +
-          st('Кроки', S.steps == null ? '—' : esc(fmtN(S.steps)), '', '', dTag('steps', fmtN), 'steps') +
-          st('Б / Ж / В', S.p == null && S.f == null && S.c == null ? '—' : '<span class="bt-mac">' + MAC.map(function(m){ return '<span style="--c:' + m[2] + '">' + (S[m[0]] == null ? '—' : fmtN(S[m[0]])) + '</span>'; }).join('<i>/</i>') + '</span>', '', (protKg == null ? '' : 'білок ' + esc(fmtW(Math.round(protKg * 10) / 10)) + ' г/кг · орієнтир 1,6–2,2') + (A.p != null && B.p != null ? '<span class="bs-mac-d">' + MAC.map(function(x){ return '<span>' + x[1].charAt(0) + dTag(x[0], fmtN) + '</span>'; }).join('') + '</span>' : ''), '', 'mac') +
+          st('Калорії', S.kcal == null ? '—' : esc(fmtN(S.kcal)), S.kcal == null ? '' : 'ккал', [kSub, esc(goalDays(by, 'kcal', from, tN))].filter(Boolean).join(' · '), dTag('kcal', fmtN), 'kcal') +
+          st('Кроки', S.steps == null ? '—' : esc(fmtN(S.steps)), '', esc(goalDays(by, 'steps', from, tN)), dTag('steps', fmtN), 'steps') +
+          st('Б / Ж / В', S.p == null && S.f == null && S.c == null ? '—' : '<span class="bt-mac">' + MAC.map(function(m){ return '<span style="--c:' + m[2] + '">' + (S[m[0]] == null ? '—' : fmtN(S[m[0]])) + '</span>'; }).join('<i>/</i>') + '</span>', '', (protKg == null ? '' : 'білок ' + esc(fmtW(Math.round(protKg * 10) / 10)) + ' г/кг · орієнтир 1,6–2,2') + (goalDays(by, 'p', from, tN) ? '<br>білок: ' + esc(goalDays(by, 'p', from, tN)) : '') + (A.p != null && B.p != null ? '<span class="bs-mac-d">' + MAC.map(function(x){ return '<span>' + x[1].charAt(0) + dTag(x[0], fmtN) + '</span>'; }).join('') + '</span>' : ''), '', 'mac') +
         '</div></div></div>' +
     '<div class="section bd-near"><div class="lbl-row"><span class="lbl">Графік: ' + esc({ kg: 'вага', steps: 'кроки', kcal: 'калорії', mac: 'білки, жири, вуглеводи', well: 'сон і сили' }[M] || '') + '</span><button type="button" class="link" id="bdWell">' + (M === 'well' ? 'Показники' : 'Сон і сили') + '</button></div>' +
       '<div class="panel">' +
@@ -5150,8 +5186,11 @@ function renderBody(){
   el('bdNext').addEventListener('click', function(){ if (dN < tN) go(dN + 1); });
   el('bdCal').addEventListener('click', function(){ bodyFlush(); CAL.m = null; openCal(); });
   // запис без кнопки: поле зберігається, коли з нього виходиш (або після паузи в наборі), самопочуття — одразу після вибору
-  each('.bd-f input', el('bodyView'), function(i){
+  each('.bd-f input[data-k]', el('bodyView'), function(i){
     i.addEventListener('input', function(){
+      var k = i.getAttribute('data-k'), g = el('bodyView').querySelector('.bd-g[data-g="' + k + '"]');
+      if (g){ var t = i.value.replace(',', '.').replace(/\s/g, ''), v = t === '' ? (k === 'kcal' && cur.kcalD ? cur.kcal : null) : Number(t);
+        var gl = goalLine(k, isNaN(v) ? null : v); g.className = 'bd-g ' + gl.c; g.innerHTML = gl.h; }
       bodySchedule(2500);
     });
     i.addEventListener('change', function(){ bodyFlush(); });
@@ -5169,6 +5208,17 @@ function renderBody(){
   ntEl.addEventListener('input', function(){ bodySchedule(2500); });
   ntEl.addEventListener('change', function(){ bodyFlush(); });
   el('bdAllN').addEventListener('click', function(){ bodyFlush(); openNotes(); });
+  el('bdGoalsBtn').addEventListener('click', function(){ bodyFlush(); BODY.goalOpen = !BODY.goalOpen; renderBody(); });
+  if (el('bdGoalsX')) el('bdGoalsX').addEventListener('click', function(){ BODY.goalOpen = false; renderBody(); });
+  if (el('bdGoalsOk')) el('bdGoalsOk').addEventListener('click', function(){
+    var btn = this, p = { u: PROFILE.id };
+    each('input[data-goal]', el('bodyView'), function(i){ p[i.getAttribute('data-goal')] = i.value.trim(); });
+    btn.disabled = true; btn.textContent = 'Зберігаю…';
+    google.script.run
+      .withSuccessHandler(function(res){ BODY.data = res; try { store('BodyCache', JSON.stringify(res)); } catch (e) {} BODY.goalOpen = false; BODY.msg = 'Цілі збережено'; renderBody(); })
+      .withFailureHandler(function(e){ btn.disabled = false; btn.textContent = 'Зберегти'; el('bdMsg').textContent = errText(e); })
+      .saveGoals(p);
+  });
   el('bdNoteBtn').addEventListener('click', function(){
     BODY.noteOpen = BODY.date;
     el('bdNoteBtn').classList.add('hidden'); el('bdNoteLbl').classList.remove('hidden');
