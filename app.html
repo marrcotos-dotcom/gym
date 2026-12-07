@@ -20,7 +20,7 @@
 /* Профіль (чий журнал): групи, ключі налаштувань, тексти — з файлу профілю на сервері. */
 /* API_URL — у файлі config.js (посилання на розгортання Apps Script). */
 /* Профілі на випадок першого запуску; далі апка бере свіжі з сервера (зберігаються на телефоні). */
-var PROFILES = {"vitalii":{"id":"vitalii","name":"Віталій","title":"RIR - Gym Tracker","groups":["груди","спина","середня дельта","біцепс","трицепс","квадрицепс","біцепс стегна"],"skipGroups":[],"storePrefix":"gym","bwExamples":"підтягування, випади","body":"BodyMale"},"lina":{"id":"lina","name":"Ліна","title":"Lina GYM","groups":["квадрицепс","сідниці","біцепс стегна","спина","груди","трицепс"],"skipGroups":["трицепс"],"storePrefix":"lina","bwExamples":"віджимання, гіперекстензія, випади","body":"BodyFemale"}};
+var PROFILES = {"vitalii":{"id":"vitalii","name":"Віталій","title":"RIR - Gym Tracker","groups":["груди","спина","середня дельта","біцепс","трицепс","квадрицепс","біцепс стегна"],"skipGroups":[],"storePrefix":"gym","bwExamples":"підтягування, випади","body":"BodyMale","langs":true},"lina":{"id":"lina","name":"Ліна","title":"Lina GYM","groups":["квадрицепс","сідниці","біцепс стегна","спина","груди","трицепс"],"skipGroups":["трицепс"],"storePrefix":"lina","bwExamples":"віджимання, гіперекстензія, випади","body":"BodyFemale"}};
 var PROFILE = (function(){
   var q = new URLSearchParams(location.search).get('u'), u = '';
   try { u = (q || localStorage.getItem('gymLastU') || 'vitalii').toLowerCase(); if (q) localStorage.setItem('gymLastU', u); } catch (e) { u = (q || 'vitalii').toLowerCase(); }
@@ -1563,6 +1563,27 @@ body.resting{padding-bottom:calc(196px + var(--tabh));}
 .bc-sum .bd-stats .bs{background:var(--sunk);}
 .bc-st{display:grid; grid-template-columns:auto 1fr; gap:6px 10px; align-items:center; margin-top:12px; font-size:13px; font-weight:700; color:var(--secondary);}
 .bc-st span{display:flex; gap:3px;} .bc-st span i{flex:1; height:10px; border-radius:3px;}
+/* ═══ МОВИ (статистика Anki і уроки) ═══ */
+.tabs.tabs.t6{grid-template-columns:repeat(6,1fr);}
+.ln-today{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.ln-flag{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:1px;}
+.ln-es{background:var(--green);} .ln-en{background:var(--cal2);}
+.ln-les{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:12px; padding:11px 12px; border-radius:var(--r-md);
+  border:2px dashed var(--ink-line); background:transparent; font:inherit; font-size:14px; font-weight:800; color:var(--primary); cursor:pointer;
+  transition:transform .06s ease, box-shadow .06s ease, background .15s ease;}
+.ln-les svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round;}
+.ln-les.on{border-style:solid; background:var(--green-tint); box-shadow:var(--hard-sm);}
+.ln-les:active{transform:translate(2px,2px);} .ln-les:disabled{opacity:.6;}
+.cal-c.les{position:relative;}
+.cal-c.les::after{content:''; position:absolute; left:50%; top:50%; width:5px; height:5px; margin:-2.5px 0 0 -2.5px; border-radius:50%; background:var(--surface); box-shadow:0 0 0 1px var(--primary);}
+.cal-leg i.ln-leg-les{width:5px; height:5px; margin:0 2px; border-radius:50%; background:var(--surface); box-shadow:0 0 0 1px var(--primary);}
+.ln-chart{display:block; width:100%; height:auto;}
+.ln-chart .es{fill:var(--green);} .ln-chart .en{fill:var(--cal2);}
+.ln-chart .ax{font:700 10px 'Manrope',system-ui,sans-serif; fill:var(--muted);} .ln-chart .gl{stroke:var(--border); stroke-width:1;}
+.ln-note{font-size:12.5px; font-weight:600; color:var(--secondary); line-height:1.45; margin-top:10px;} .ln-note b{color:var(--primary);}
+.ln-steps{margin:8px 0 0 18px; font-size:13px; font-weight:600; line-height:1.5; color:var(--secondary);} .ln-steps li{margin-top:4px;}
+.ln-steps code{font-size:12px; background:var(--sunk); padding:1px 5px; border-radius:6px;}
+#langView .rng{margin-bottom:14px;}
 </style>
 </head>
 <body>
@@ -1587,6 +1608,7 @@ body.resting{padding-bottom:calc(196px + var(--tabh));}
   <button type="button" id="tabP" role="tab" title="Прогрес" aria-label="Прогрес"><svg class="tic" viewBox="0 0 32 32" aria-hidden="true"><rect class="a" x="5" y="19" width="5.5" height="8.5" rx="1.6"/><rect class="a" x="13.25" y="14" width="5.5" height="13.5" rx="1.6"/><rect class="a" x="21.5" y="9" width="5.5" height="18.5" rx="1.6"/><path d="M5.5 12.5l6-5 4 3 7-6M18.5 4.5h4v4"/></svg></button>
   <button type="button" id="tabG" role="tab" title="Програма" aria-label="Програма"><svg class="tic" viewBox="0 0 32 32" aria-hidden="true"><rect class="a" x="6" y="5.5" width="20" height="23" rx="4"/><rect class="f" x="11.5" y="3" width="9" height="5" rx="2"/><path d="M11 14h10M11 19h10M11 24h6"/></svg><span class="dot hidden" id="tabGDot"></span></button>
   <button type="button" id="tabB" role="tab" title="Тіло" aria-label="Тіло"><svg class="tic" viewBox="0 0 32 32" aria-hidden="true"><rect class="a" x="4.5" y="5" width="23" height="22.5" rx="6"/><rect class="f" x="10" y="9" width="12" height="7" rx="2.2"/><path d="M16 15.2l2-3.6"/><path d="M9.5 23.5h3M19.5 23.5h3"/></svg></button>
+  <button type="button" id="tabL" class="hidden" role="tab" title="Мови" aria-label="Мови"><svg class="tic" viewBox="0 0 32 32" aria-hidden="true"><path class="a" d="M6.5 6.5h19a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H15l-6 4.5v-4.5H6.5a3 3 0 0 1-3-3v-10a3 3 0 0 1 3-3z"/><path d="M9.5 12.5h13M9.5 17h8"/></svg></button>
 </div>
 
 <div id="skel" class="sk"><div class="a"></div><div class="b"></div><div class="c"></div><div class="d"></div><div class="d"></div><div class="d"></div></div>
@@ -1609,6 +1631,7 @@ body.resting{padding-bottom:calc(196px + var(--tabh));}
 
 <div id="programView" class="hidden"></div>
 <div id="bodyView" class="hidden"></div>
+<div id="langView" class="hidden"></div>
 
 <div id="doneView" class="done hidden">
   <div class="done-hero">
@@ -1822,8 +1845,8 @@ function show(v){
   if (v !== 'workout') ssCancel();
   if (v !== 'body' && SHOWN === 'body') bodyFlush();
   // 6. картки «приліплюються» лише коли вкладка відкривається вперше після іншої
-  if (v !== SHOWN && !REDUCED && !el({ workout: 'workoutView', week: 'weekView', progress: 'progressView', program: 'programView', done: 'doneView', body: 'bodyView' }[v] || 'skel')._seen){
-    var vid = { workout: 'workoutView', week: 'weekView', progress: 'progressView', program: 'programView', done: 'doneView', body: 'bodyView' }[v];
+  if (v !== SHOWN && !REDUCED && !el({ workout: 'workoutView', week: 'weekView', progress: 'progressView', program: 'programView', done: 'doneView', body: 'bodyView', lang: 'langView' }[v] || 'skel')._seen){
+    var vid = { workout: 'workoutView', week: 'weekView', progress: 'progressView', program: 'programView', done: 'doneView', body: 'bodyView', lang: 'langView' }[v];
     if (vid){ var ve = el(vid); ve._seen = 1; ve.classList.add('v-in'); clearTimeout(ve._vin); ve._vin = setTimeout(function(){ ve.classList.remove('v-in'); }, v === 'workout' ? 1400 : 600);
       // перший дотик у вкладці вимикає «приліп», щоб перемальовування не повторювало його
       if (!ve._vinTap){ ve._vinTap = 1; ve.addEventListener('pointerdown', function(){ ve.classList.remove('v-in'); }, true); } }
@@ -1835,19 +1858,21 @@ function show(v){
   el('progressView').classList.toggle('hidden', v !== 'progress');
   el('programView').classList.toggle('hidden', v !== 'program');
   el('bodyView').classList.toggle('hidden', v !== 'body');
+  el('langView').classList.toggle('hidden', v !== 'lang');
   el('doneView').classList.toggle('hidden', v !== 'done');
   el('emptyView').classList.toggle('hidden', v !== 'empty');
   el('bar').classList.toggle('hidden', v !== 'workout');
   el('rest').classList.toggle('low', v !== 'workout');
   el('tabs').classList.toggle('hidden', v === 'load' || v === 'empty');
   el('dayAct').classList.toggle('hidden', v !== 'workout' && v !== 'done');
-  el('switchBtn').classList.toggle('hidden', v === 'week' || v === 'progress' || v === 'program' || v === 'body');   // вибір дня — лише на першій вкладці
-  el('tabW').classList.toggle('on', v !== 'week' && v !== 'progress' && v !== 'program' && v !== 'body');
+  el('switchBtn').classList.toggle('hidden', v === 'week' || v === 'progress' || v === 'program' || v === 'body' || v === 'lang');   // вибір дня — лише на першій вкладці
+  el('tabW').classList.toggle('on', v !== 'week' && v !== 'progress' && v !== 'program' && v !== 'body' && v !== 'lang');
   el('tabB').classList.toggle('on', v === 'body');
+  el('tabL').classList.toggle('on', v === 'lang');
   el('tabK').classList.toggle('on', v === 'week');
   el('tabP').classList.toggle('on', v === 'progress');
   el('tabG').classList.toggle('on', v === 'program');
-  ['tabW', 'tabK', 'tabP', 'tabG', 'tabB'].forEach(function(id){ el(id).setAttribute('aria-selected', el(id).classList.contains('on')); });
+  ['tabW', 'tabK', 'tabP', 'tabG', 'tabB', 'tabL'].forEach(function(id){ el(id).setAttribute('aria-selected', el(id).classList.contains('on')); });
   if (v !== 'workout') stopTech();
 }
 
@@ -2030,7 +2055,7 @@ function applyWorkout(d, keepIdx){
   el('tabDot').classList.toggle('hidden', !(d.deload && d.deload.suggest && !dismissed()));
   renderDays(d.dateStr);
   if (view === 'week') renderWeek(); else if (view === 'progress') renderProgress(); else if (view === 'program') renderProgram();
-  else if (view === 'body') renderBody(); else render();
+  else if (view === 'body') renderBody(); else if (view === 'lang') renderLang(); else render();
 }
 
 function renderDays(sel0){
@@ -4136,7 +4161,7 @@ el('btnNext').addEventListener('click', function(){ var t = nextOpen(idx); if (W
 el('btnBack').addEventListener('click', function(){ if (idx > 0) go(idx - 1, 'back'); });
 el('btnAgain').addEventListener('click', function(){ idx = 0; dir = 'back'; render(); window.scrollTo(0, 0); });
 el('btnWeek').addEventListener('click', openWeek);
-el('tabW').addEventListener('click', function(){ if (view === 'week' || view === 'progress' || view === 'program' || view === 'body') openWorkout(); });
+el('tabW').addEventListener('click', function(){ if (view === 'week' || view === 'progress' || view === 'program' || view === 'body' || view === 'lang') openWorkout(); });
 el('tabB').addEventListener('click', function(){ if (view !== 'body') openBody(); });
 el('tabG').addEventListener('click', function(){ if (view !== 'program') openProgram(); });
 el('tabK').addEventListener('click', function(){ if (view !== 'week') openWeek(); });
@@ -4289,6 +4314,7 @@ function setTheme(t){
   if (view === 'week') renderWeek();
   else if (view === 'progress') renderProgress();
   else if (view === 'body') renderBody();
+  else if (view === 'lang') renderLang();
   else if (view === 'workout'){ commitCurrent(); var y = window.scrollY; render(); window.scrollTo(0, y); }
   else if (view === 'done') renderDone();
 }
@@ -5744,6 +5770,248 @@ document.addEventListener('click', function(e){
   c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop');
 });
 
+/* ═══ МОВИ: статистика Anki (іспанська, англійська) і уроки іспанської — сервер у Langs.gs ═══
+   Картки й хвилини приходять з доповнення Anki на комп'ютері (після синхронізації), урок — галочка тут.
+   Серія — дні поспіль, коли були повторення в Anki; сьогоднішній день серію не рве, поки він не скінчився. */
+var LANG = { data: null, old: false, fetching: false, sel: null, f: store('LangF') || 'all', msg: '', les: {}, busy: false };
+var LANG_LV = [30, 80, 150];   // межі кольору в календарі: < 30 карток, < 80, < 150, 150+
+function langOn(){ return PROFILE.langs != null ? !!PROFILE.langs : !!((PROFILES[PROFILE.id] || {}).langs); }
+function langTabs(){
+  var on = langOn();
+  el('tabL').classList.toggle('hidden', !on);
+  el('tabs').classList.toggle('t6', on);
+  if (!on && view === 'lang') openWorkout();
+}
+function langLs(res){ try { store('LangCache', JSON.stringify(res)); } catch (e) {} }
+function langFetch(cb){
+  if (LANG.fetching) return;
+  LANG.fetching = true;
+  google.script.run
+    .withSuccessHandler(function(res){
+      LANG.fetching = false; LANG.data = res; LANG.old = false; LANG.msg = ''; langLs(res);
+      if (cb) cb();
+    })
+    .withFailureHandler(function(e){
+      LANG.fetching = false;
+      if (view !== 'lang') return;
+      if (!LANG.data) el('langView').innerHTML = '<div class="prg-empty">Помилка: ' + esc(errText(e)) + '</div>';
+      else { LANG.msg = 'Немає зв\'язку — показано останнє збережене на телефоні'; renderLang(); }
+    })
+    .getLangs(PROFILE.id);
+}
+function openLang(){
+  commitCurrent(); view = 'lang'; window.scrollTo(0, 0);
+  if (!LANG.data){ try { var c = JSON.parse(store('LangCache') || 'null'); if (c){ LANG.data = c; LANG.old = true; } } catch (e) {} }
+  if (LANG.data){ renderLang(); langFetch(function(){ if (view === 'lang') renderLang(); }); return; }
+  show('lang');
+  el('langView').innerHTML = ldHtml('adddc');
+  langFetch(function(){ if (view === 'lang') renderLang(); });
+}
+/** Дні: { 'yyyy-mm-dd': { es: [картки, хв, нові], en: [...], l: 0|1 } } — з позначками уроків, ще не підтвердженими сервером. */
+function langBy(){
+  var by = {};
+  ((LANG.data && LANG.data.days) || []).forEach(function(x){ by[x.d] = { d: x.d, es: x.es.slice(), en: x.en.slice(), l: x.l }; });
+  Object.keys(LANG.les).forEach(function(d){
+    var x = by[d] || (by[d] = { d: d, es: [0, 0, 0], en: [0, 0, 0], l: 0 });
+    x.l = LANG.les[d] ? 1 : 0;
+  });
+  return by;
+}
+function langV(x, f, i){ if (!x) return 0; return f === 'es' ? x.es[i] : f === 'en' ? x.en[i] : x.es[i] + x.en[i]; }
+function langSum(by, f, i, a, b){ var s = 0; for (var n = a; n <= b; n++) s += langV(by[dayStr(n)], f, i); return s; }
+function langLevel(c){ return c >= LANG_LV[2] ? 4 : c >= LANG_LV[1] ? 3 : c >= LANG_LV[0] ? 2 : 1; }
+/** Серія днів з повтореннями, що закінчується в день end (якщо в end ще нічого — рахуємо від попереднього дня). */
+function langStreak(by, f, end){
+  var n = end;
+  if (!(langV(by[dayStr(n)], f, 0) > 0)) n--;
+  var s = 0;
+  while (langV(by[dayStr(n)], f, 0) > 0){ s++; n--; }
+  return s;
+}
+function langBest(by, f){
+  var best = 0, run = 0, prev = null;
+  Object.keys(by).sort().forEach(function(d){
+    if (!(langV(by[d], f, 0) > 0)) return;
+    var n = dayNum(d);
+    run = prev !== null && n === prev + 1 ? run + 1 : 1;
+    prev = n;
+    if (run > best) best = run;
+  });
+  return best;
+}
+function langMin(m){ m = Math.round(m); return fmtMin(m); }
+function langWhen(iso){
+  var t = new Date(iso);
+  if (isNaN(t)) return '';
+  var ds = t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate());
+  var tn = dayNum(todayLocal()), dn = dayNum(ds);
+  var day = dn === tn ? 'сьогодні' : dn === tn - 1 ? 'вчора' : fmtDate(ds);
+  return day + ', ' + pad2(t.getHours()) + ':' + pad2(t.getMinutes());
+}
+function langDd(a, b){
+  if (a == null || b == null) return '';
+  var d = Math.round(b - a);
+  if (!d) return '<span class="bs-dd">=</span>';
+  return '<span class="bs-dd">' + (d > 0 ? '▲' : '▼') + ' ' + esc(fmtN(Math.abs(d))) + '</span>';
+}
+/** Хвилини за 14 днів: стовпці, знизу іспанська, зверху англійська. */
+function langChart(by, tn){
+  var N = 14, VW = 300, VH = 104, top = 14, bot = 18, h = VH - top - bot, gap = 4, bw = (VW - gap * (N - 1)) / N;
+  var vals = [], max = 0;
+  for (var i = 0; i < N; i++){
+    var x = by[dayStr(tn - N + 1 + i)];
+    var es = x ? x.es[1] : 0, en = x ? x.en[1] : 0;
+    vals.push([es, en]);
+    if (es + en > max) max = es + en;
+  }
+  if (!(max > 0)) return '';
+  var scale = h / max, o = '<svg class="ln-chart" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Хвилини в Anki за 14 днів">';
+  o += '<line class="gl" x1="0" x2="' + VW + '" y1="' + (top + h + .5) + '" y2="' + (top + h + .5) + '"/>';
+  o += '<text class="ax" x="' + VW + '" y="10" text-anchor="end">макс. ' + esc(langMin(max)) + '</text>';
+  vals.forEach(function(v, i){
+    var x0 = i * (bw + gap), hEs = v[0] * scale, hEn = v[1] * scale, y = top + h;
+    if (hEs > 0) o += '<rect class="es" x="' + x0.toFixed(1) + '" y="' + (y - hEs).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hEs.toFixed(1) + '" rx="2"/>';
+    if (hEn > 0) o += '<rect class="en" x="' + x0.toFixed(1) + '" y="' + (y - hEs - hEn).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hEn.toFixed(1) + '" rx="2"/>';
+    if (i === 0 || i === N - 1 || i === 7){
+      var ds = dayStr(tn - N + 1 + i);
+      o += '<text class="ax" x="' + (i === 0 ? x0 : i === N - 1 ? x0 + bw : x0 + bw / 2).toFixed(1) + '" y="' + (VH - 4) + '" text-anchor="' + (i === 0 ? 'start' : i === N - 1 ? 'end' : 'middle') + '">' + (+ds.slice(8, 10)) + '.' + ds.slice(5, 7) + '</text>';
+    }
+  });
+  return o + '</svg>';
+}
+var ICO_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+var ICO_PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+function renderLang(){
+  if (skLeave('langView', function(){ if (view === 'lang') renderLang(); })) return;
+  show('lang'); view = 'lang';
+  var D = LANG.data; if (!D){ openLang(); return; }
+  var today = todayLocal(), tn = dayNum(today), by = langBy(), f = LANG.f;
+  // дані з Anki відстають, поки комп'ютер не синхронізувався: серію рахуємо до дня останньої відправки
+  var to = D.pushedTo && D.pushedTo < today ? dayNum(D.pushedTo) : tn;
+  var lag = to < tn;
+  var streak = langStreak(by, f, to), best = Math.max(langBest(by, f), streak);
+  var t = by[today] || { es: [0, 0, 0], en: [0, 0, 0], l: 0 };
+  var dow = (new Date(tn * 86400000).getUTCDay() + 6) % 7, mon = tn - dow;
+  // тиждень — до останнього дня, що вже прийшов з Anki (інакше порожній сьогоднішній день виглядає як спад)
+  var wEnd = to, wMon = wEnd - (new Date(wEnd * 86400000).getUTCDay() + 6) % 7, wPast = wMon < mon;
+  var w = function(f2, i){ return langSum(by, f2, i, wMon, wEnd); }, pw = function(f2, i){ return langSum(by, f2, i, wMon - 7, wEnd - 7); };
+  var lesW = 0, lesP = 0;
+  for (var n = wMon; n <= wEnd; n++){ if (by[dayStr(n)] && by[dayStr(n)].l) lesW++; if (by[dayStr(n - 7)] && by[dayStr(n - 7)].l) lesP++; }
+  var empty = !(D.days || []).some(function(x){ return x.es[0] + x.en[0] > 0; });
+  var tile = function(cls, lbl, v, sub){ return '<div class="bs"><small><i class="ln-flag ' + cls + '"></i>' + lbl + '</small><b>' + v + '</b>' + (sub ? '<em>' + sub + '</em>' : '') + '</div>'; };
+  var todayTile = function(x, cls, lbl){
+    return tile(cls, lbl, x[0] ? esc(fmtN(x[0])) + '<i>' + plural(x[0], 'картка', 'картки', 'карток') + '</i>' : '—',
+      x[0] ? esc(langMin(x[1])) + (x[2] ? ' · ' + x[2] + ' ' + plural(x[2], 'нова', 'нові', 'нових') : '') : (lag ? 'ще не прийшло з Anki' : 'ще не було'));
+  };
+  var lesOn = !!t.l;
+
+  // календар: CAL_WEEKS тижнів, колір — скільки карток, крапка — урок іспанської
+  var start = mon - (CAL_WEEKS - 1) * 7, cells = [], lastMonth = -1, lastLbl = { w: -9, i: -1 };
+  for (var wk = 0; wk < CAL_WEEKS; wk++){
+    var wm = start + wk * 7, ms = dayStr(wm), m = +ms.slice(5, 7) - 1;
+    if (m !== lastMonth && lastLbl.w === wk - 1) cells[lastLbl.i] = '<span class="cal-m"></span>';
+    if (m !== lastMonth) lastLbl = { w: wk, i: cells.length };
+    cells.push('<span class="cal-m">' + (m !== lastMonth ? MON_SHORT[m] : '') + '</span>');
+    lastMonth = m;
+    for (var d = 0; d < 7; d++){
+      var dn = wm + d, ds = dayStr(dn), x = by[ds], c = langV(x, f, 0);
+      if (dn > tn){ cells.push('<span class="cal-c out"></span>'); continue; }
+      var cls = 'cal-c' + (c > 0 ? ' l' + langLevel(c) : '') + (x && x.l && f !== 'en' ? ' les' : '') + (ds === today ? ' today' : '') + (LANG.sel === ds ? ' sel' : '');
+      cells.push('<button type="button" class="' + cls + '" data-d="' + ds + '" aria-label="' + esc(fmtDate(ds)) + (c ? ', ' + c + ' карток' : '') + (x && x.l ? ', урок' : '') + '"></button>');
+    }
+  }
+  var info = 'Торкнись дня';
+  if (LANG.sel){
+    var y = by[LANG.sel], wd = WD_SHORT[(new Date(dayNum(LANG.sel) * 86400000).getUTCDay() + 6) % 7];
+    info = '<b>' + wd + ', ' + esc(fmtDate(LANG.sel)) + '</b>';
+    var parts = [];
+    if (y && y.es[0]) parts.push('ES ' + y.es[0] + ' · ' + langMin(y.es[1]));
+    if (y && y.en[0]) parts.push('EN ' + y.en[0] + ' · ' + langMin(y.en[1]));
+    if (y && y.l) parts.push('урок іспанської');
+    info += '<span>' + esc(parts.length ? parts.join(' · ') : 'без Anki') + '</span>';
+    info += '<button type="button" class="link" id="lnSelLes">' + (y && y.l ? 'зняти урок' : 'позначити урок') + '</button>';
+  }
+  var n90 = 0; for (var k = tn - 89; k <= tn; k++) if (langV(by[dayStr(k)], f, 0) > 0) n90++;
+  var min14 = 0; for (var k2 = tn - 13; k2 <= tn; k2++) min14 += langV(by[dayStr(k2)], 'all', 1);
+  var chart = langChart(by, tn);
+
+  el('langView').innerHTML =
+    (LANG.msg ? '<div class="ln-note" style="margin:0 0 12px">' + esc(LANG.msg) + '</div>' : '') +
+    (empty ? '<div class="panel"><div class="lbl">Ще немає даних з Anki</div>' +
+      '<div class="ln-note">Картки й хвилини сюди шле доповнення в Anki на комп\'ютері — після кожної синхронізації. Повторення з iPhone теж порахуються, коли комп\'ютер синхронізується.</div>' +
+      '<ol class="ln-steps">' +
+        (D.hasToken ? '' : '<li>Apps Script → функція <code>langsToken</code> → «Виконати», скопіюй ключ з журналу.</li>') +
+        '<li>Anki на комп\'ютері → встанови файл <code>rir_langs.ankiaddon</code> і перезапусти Anki.</li>' +
+        '<li>Інструменти → Доповнення → «RIR — статистика мов» → Налаштування: встав ключ у <code>token</code>.</li>' +
+        '<li>Інструменти → «Відправити статистику мов».</li></ol></div>' : '') +
+    '<div class="panel">' +
+      '<div class="lbl-row"><span class="lbl">Сьогодні</span><span class="hint">' + esc(fmtDate(today)) + '</span></div>' +
+      '<div class="ln-today">' + todayTile(t.es, 'ln-es', 'Іспанська') + todayTile(t.en, 'ln-en', 'Англійська') + '</div>' +
+      '<button type="button" class="ln-les' + (lesOn ? ' on' : '') + '" id="lnLes" aria-pressed="' + lesOn + '"' + (LANG.busy ? ' disabled' : '') + '>' +
+        (lesOn ? ICO_CHECK + 'Урок іспанської був' : ICO_PLUS + 'Позначити урок іспанської') + '</button>' +
+      (D.pushed ? '<div class="ln-note">Anki → журнал: <b>' + esc(langWhen(D.pushed)) + '</b>' +
+        (lag ? '. Дані до ' + esc(fmtDate(dayStr(to))) + ' — свіжі прийдуть, коли Anki на комп\'ютері синхронізується.' : '') + '</div>' : '') +
+    '</div>' +
+    '<div class="section"><div class="lbl-row"><span class="lbl">' + (wPast ? 'Минулий тиждень' : 'Цей тиждень') + '</span><span class="hint">' + (lag ? 'до ' + esc(fmtDate(dayStr(wEnd))) + ' · ' : '') + '▲▼ проти тижня раніше</span></div>' +
+      '<div class="panel"><div class="bd-stats">' +
+        tile('ln-es', 'Іспанська', esc(fmtN(w('es', 0))) + '<i>карт.</i>' + langDd(pw('es', 0), w('es', 0)), esc(langMin(w('es', 1)))) +
+        tile('ln-en', 'Англійська', esc(fmtN(w('en', 0))) + '<i>карт.</i>' + langDd(pw('en', 0), w('en', 0)), esc(langMin(w('en', 1)))) +
+        '<div class="bs"><small>Нових слів</small><b>' + esc(fmtN(w('all', 2))) + langDd(pw('all', 2), w('all', 2)) + '</b><em>ES ' + w('es', 2) + ' · EN ' + w('en', 2) + '</em></div>' +
+        '<div class="bs"><small>Уроки іспанської</small><b>' + lesW + langDd(lesP, lesW) + '</b><em>минулого тижня ' + lesP + '</em></div>' +
+      '</div></div></div>' +
+    '<div class="section"><div class="lbl-row"><span class="lbl">Регулярність</span><span class="hint">' + CAL_WEEKS + ' тижнів</span></div>' +
+      '<div class="panel">' +
+        '<div class="rng rng-s" id="lnF" role="group" aria-label="Мова">' + [['all', 'обидві'], ['es', 'іспанська'], ['en', 'англійська']].map(function(r){
+          return '<button type="button" data-f="' + r[0] + '" class="' + (r[0] === f ? 'on' : '') + '" aria-pressed="' + (r[0] === f) + '">' + r[1] + '</button>';
+        }).join('') + '</div>' +
+        '<div class="cal-top">' +
+          '<div><b>' + streak + '</b><span>' + plural(streak, 'день', 'дні', 'днів') + ' поспіль</span></div>' +
+          '<div><b>' + best + '</b><span>найдовша серія</span></div>' +
+          '<div><b>' + n90 + '</b><span>' + plural(n90, 'день', 'дні', 'днів') + ' за 3 міс.</span></div>' +
+        '</div>' +
+        '<div class="cal-grid" id="lnGrid" style="grid-template-columns:18px repeat(' + CAL_WEEKS + ',minmax(0,1fr))">' +
+          '<span></span>' + WD_SHORT.map(function(dd, i){ return '<span class="cal-d">' + (i % 2 === 0 ? dd : '') + '</span>'; }).join('') +
+          cells.join('') + '</div>' +
+        '<div class="cal-info" id="lnInfo">' + info + '</div>' +
+        '<div class="cal-leg"><span><i style="background:var(--cal1)"></i>до ' + LANG_LV[0] + ' карток</span><span><i style="background:var(--cal2)"></i>' + LANG_LV[0] + '+</span>' +
+          '<span><i style="background:var(--cal3)"></i>' + LANG_LV[1] + '+</span><span><i style="background:var(--cal4)"></i>' + LANG_LV[2] + '+</span>' +
+          (f !== 'en' ? '<span><i class="ln-leg-les"></i>урок</span>' : '') + '</div>' +
+      '</div></div>' +
+    '<div class="section"><div class="lbl-row"><span class="lbl">Час в Anki</span><span class="hint">' + (min14 ? 'у середньому ' + esc(langMin(min14 / 14)) + ' на день' : '14 днів') + '</span></div>' +
+      '<div class="panel">' + (chart || '<div class="pg-cap" style="padding:24px 0; text-align:center">За 14 днів ще немає повторень.</div>') +
+        (chart ? '<div class="bd-leg"><span><i class="lg-sq ln-es"></i>іспанська</span><span><i class="lg-sq ln-en"></i>англійська</span></div>' : '') +
+      '</div></div>';
+
+  el('lnLes').addEventListener('click', function(){ langLesson(today, !lesOn); });
+  if (el('lnSelLes')) el('lnSelLes').addEventListener('click', function(){ var y = by[LANG.sel]; langLesson(LANG.sel, !(y && y.l)); });
+  each('#lnF button', el('langView'), function(b){
+    b.addEventListener('click', function(){ LANG.f = b.getAttribute('data-f'); store('LangF', LANG.f); renderLang(); });
+  });
+  each('#lnGrid .cal-c[data-d]', el('langView'), function(b){
+    b.addEventListener('click', function(){ var d = b.getAttribute('data-d'); LANG.sel = LANG.sel === d ? null : d; renderLang(); });
+  });
+}
+/** Урок іспанської: позначка одразу на екрані, у таблицю — у фоні; помилка — повертаємо як було. */
+function langLesson(date, on){
+  if (LANG.busy || !date) return;
+  LANG.busy = true; LANG.les[date] = on; LANG.msg = '';
+  renderLang();
+  google.script.run
+    .withSuccessHandler(function(res){
+      LANG.busy = false; delete LANG.les[date];
+      LANG.data = res; langLs(res);
+      if (view === 'lang') renderLang();
+    })
+    .withFailureHandler(function(e){
+      LANG.busy = false; delete LANG.les[date];
+      LANG.msg = 'Урок не записано: ' + errText(e);
+      if (view === 'lang') renderLang();
+    })
+    .setLangLesson({ u: PROFILE.id, date: date, on: on });
+}
+el('tabL').addEventListener('click', function(){ if (view !== 'lang') openLang(); });
+langTabs();
+
 /* ─── start: одразу малюємо останній стан з пам'яті телефона, свіжі дані — окремим запитом ─── */
 (function init(){
   if (BOOT && BOOT.error){ showError(BOOT.error); return; }
@@ -5759,7 +6027,8 @@ document.addEventListener('click', function(e){
       .withSuccessHandler(function(res){
         if (!res || res.error){ if (!W) showError((res && res.error) || 'Немає даних'); return; }
         DAYS = mergeDays(res.days || []);
-        if (res.profile){ try { localStorage.setItem('gymProfile.' + PROFILE.id, JSON.stringify(res.profile)); } catch (e) {} }
+        if (res.profile){ try { localStorage.setItem('gymProfile.' + PROFILE.id, JSON.stringify(res.profile)); } catch (e) {}
+          if (res.profile.langs != null && !!res.profile.langs !== !!PROFILE.langs){ PROFILE.langs = !!res.profile.langs; langTabs(); } }
         var old = WC.gen > 0 && (busy || Q.length > 0);
         if (res.workout) wcPut(res.workout, old);
         unpack(res.pack).forEach(function(w){ wcPut(w, old); });
