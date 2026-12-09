@@ -2562,7 +2562,7 @@ function openHistory(){
   } else {
     var train = list.filter(function(e){ return !e.deload; });
     var maxW = maxOf(train.map(function(e){ return e.weight || 0; }));
-    var e1s = train.map(function(e){ return e.e1 || 0; }).filter(function(v){ return v > 0; });
+    var e1s = train.map(function(e){ return e1Add(spec, e.e1, e.bwLoad); }).filter(function(v){ return v > 0; });
     el('sheetSub').textContent = list.length + ' ' + plural(list.length, 'тренування', 'тренування', 'тренувань') + ' · з ' + fmtDate(list[0].date);
     // «найбільша вага / повторень» (рекорд) прибрано з показу на прохання Віталія (28.10)
     html = (e1s.length > 1 ? '<div class="h-top">' + sparkSvg(e1s) + '</div>' : '') + '<div class="card" style="padding:4px 14px">' +
@@ -3377,7 +3377,15 @@ function openProgress(){ commitCurrent(); view = 'progress'; renderProgress(); w
 function pct(v){ var a = Math.round(Math.abs(v) * 10) / 10; return (a < 0.05 ? '±' : v > 0 ? '+' : '−') + fmtW(a) + '%'; }
 function sgnKg(v){ var a = Math.round(Math.abs(v) * 10) / 10; return (a < 0.05 ? '±' : v > 0 ? '+' : '−') + fmtW(a); }
 function trendCls(v, eps){ return v > eps ? 'up' : v < -eps ? 'down' : 'flat'; }
-function relOf(p){ return p.bw > 0 ? p.e1 / p.bw : 0; }
+function relOf(p){ var t = p.et != null ? p.et : p.e1; return p.bw > 0 ? t / p.bw : 0; }
+/* 1ПМ як вага обтяження (09.12): без ваги тіла у вправах з власною вагою, на одну гантелю при mult = 2 —
+   так само, як пишеш у поле «Вага». Бруси: 76 кг тіла × 10 повторень → +25 кг. */
+function e1Add(spec, e1, bwLoad){
+  if (!(e1 > 0)) return 0;
+  var v = (e1 - (spec && spec.bw ? (bwLoad || 0) : 0)) / ((spec && spec.mult) || 1);
+  return Math.round(Math.max(0, v) * 10) / 10;
+}
+function e1Lbl(spec, v){ return (spec && spec.bw ? '+' : '') + fmtW(Math.round(v * 2) / 2) + ' кг' + (spec && spec.mult === 2 ? ' ×2' : ''); }
 
 /** Лінійний графік: pts [{x: день, y}], fy — підпис значення. */
 
@@ -3443,17 +3451,17 @@ function xdHist(spec, list){
     var best = 0, bw = e.weight, wts = wtsOf(e.weight, e.ws, (e.reps || []).length);
     (e.reps || []).forEach(function(r, i){ var v = ((spec.bw ? (e.bwLoad || 0) : 0) + wts[i] * (spec.mult || 1)) * (1 + num(r) / 30); if (num(r) > 0 && v > best){ best = v; bw = wts[i] + '|' + num(r); } });
     var pr = String(bw).split('|'), ld = loadLabel(spec, +pr[0]);
-    return { d: e.date, v: e.e1, set: (ld ? ld + ' × ' : '') + (pr[1] || '') };
+    return { d: e.date, v: e1Add(spec, e.e1, e.bwLoad), set: (ld ? ld + ' × ' : '') + (pr[1] || '') };
   });
   var days = {}; list.forEach(function(e){ if (e.day) days[norm(e.day)] = 1; });
   var manyDays = Object.keys(days).length > 1;
-  return '<div class="prg-sec">Прогнозований 1ПМ, кг</div>' +
+  return '<div class="prg-sec">Прогнозований 1ПМ, ' + (spec.bw ? 'обтяження, ' : '') + 'кг' + (spec.mult === 2 ? ' (одна гантеля)' : '') + '</div>' +
     (pts.length > 1 ? '<div class="card xd-ch">' + e1Chart(pts) + '<div class="bd-leg"><span><i class="lg-dot" style="opacity:1"></i>останнє</span><span><i class="lg-bst"></i>найвищий</span></div></div>'
       : '<div class="pg-cap">Графік з\'явиться після другого тренування.</div>') +
     '<div class="prg-sec">Виконання · ' + list.length + '</div><div class="card" style="padding:4px 14px">' +
     list.slice().reverse().map(function(e){
       var ld = loadLabel(spec, e.weight);
-      var meta = [effortText(e), e.deload ? 'легке' : '', e.e1 > 0 ? '1ПМ ≈ ' + fmtW(Math.round(e.e1)) + ' кг' : ''].filter(Boolean).join(' · ');
+      var meta = [effortText(e), e.deload ? 'легке' : '', e.e1 > 0 ? '1ПМ ≈ ' + e1Lbl(spec, e1Add(spec, e.e1, e.bwLoad)) : ''].filter(Boolean).join(' · ');
       var dl = manyDays && e.day ? (DAY3[norm(e.day)] || e.day) + ' · ' : '';
       return '<div class="hrow"><span>' + esc(dl + fmtShort(e.date)) + '</span><div><b>' + esc(setsText(spec, e.weight, e.ws, e.reps)) + '</b>' +
         (meta ? '<small>' + esc(meta) + '</small>' : '') + '</div></div>';
@@ -3468,7 +3476,7 @@ function xdRecords(spec, list){
     (e.reps || []).forEach(function(r, k){
       r = num(r); if (!(r > 0)) return;
       var w = wts[k] || 0;
-      var e1 = spec.bw || w > 0 ? Math.round(((spec.bw ? (e.bwLoad || 0) : 0) + w * (spec.mult || 1)) * (1 + r / 30) * 10) / 10 : 0;
+      var e1 = spec.bw || w > 0 ? e1Add(spec, ((spec.bw ? (e.bwLoad || 0) : 0) + w * (spec.mult || 1)) * (1 + r / 30), e.bwLoad) : 0;
       if (e1 > 0 && (!best || e1 > best.v)) best = { v: e1, w: w, r: r, d: e.date };
       if (w > 0 && (!heavy || w > heavy.w || (w === heavy.w && r > heavy.r))) heavy = { w: w, r: r, d: e.date };
       if (w > 0 && (!byReps[r] || w > byReps[r].w)) byReps[r] = { w: w, d: e.date };
@@ -3478,7 +3486,7 @@ function xdRecords(spec, list){
   if (!best && !heavy && !maxReps) return '<div class="h-empty">Рекорди з\'являться після першого тренування.</div>';
   var tile = function(t, v, sub){ return '<div class="xd-rec card"><span>' + t + '</span><b>' + v + '</b><small>' + sub + '</small></div>'; };
   var o = '<div class="xd-recs">';
-  if (best) o += tile('Прогнозований 1ПМ', esc(fmtW(Math.round(best.v))) + ' <i>кг</i>', esc(xdLoad(spec, best.w) + ' × ' + best.r + ' · ' + fmtShort(best.d)));
+  if (best) o += tile('Прогнозований 1ПМ', esc((spec.bw ? '+' : '') + fmtW(Math.round(best.v * 2) / 2)) + ' <i>кг' + (spec.mult === 2 ? ' ×2' : '') + '</i>', esc(xdLoad(spec, best.w) + ' × ' + best.r + ' · ' + fmtShort(best.d)));
   if (heavy) o += tile('Найбільша вага', esc(xdLoad(spec, heavy.w)), esc('× ' + heavy.r + ' · ' + fmtShort(heavy.d)));
   if (maxReps) o += tile('Найбільше повторень', esc(String(maxReps.r)), esc((spec.bw ? 'власна вага · ' : '') + fmtShort(maxReps.d)));
   o += '</div>';
@@ -3565,7 +3573,7 @@ function renderProgress(){
     (S.length ? '<ul class="pg-list">' + S.map(function(x, i){
       var ser = x.series || [], vals = ser.map(function(p){ return rel ? relOf(p) : p.e1; });
       var cur = rel ? x.rel : x.e1, dv = rel ? x.dRel : x.dE1;
-      var vTxt = rel ? '×' + fmtR(cur) : fmtW(cur) + ' кг';
+      var vTxt = rel ? '×' + fmtR(cur) : e1Lbl(x, cur);
       var dTxt = dv == null ? 'перший раз'
         : rel ? (Math.abs(dv) < 0.005 ? '±' : dv > 0 ? '+' : '−') + fmtR(Math.abs(dv)) : sgnKg(dv) + ' кг';
       return '<li><button type="button" class="pg-row" data-i="' + i + '" aria-haspopup="dialog">' +
@@ -3574,7 +3582,7 @@ function renderProgress(){
         '<span><span class="s-v">' + esc(vTxt) + '</span><span class="s-d ' + (dv == null ? 'flat' : trendCls(dv, rel ? 0.005 : 0.5)) + '">' + esc(dTxt) + '</span></span>' +
         '</button></li>';
     }).join('') + '</ul>' : '<div class="pg-cap" style="padding:12px 2px">Ще немає завершених тренувань за 8 тижнів.</div>') +
-    '<div class="grp-note' + whyCls('str') + '">Прогнозований 1ПМ — розрахунковий максимум на 1 повторення (формула Еплі) з найкращого підходу тренування; для вправ з власною вагою враховано й вагу тіла. Так видно прогрес, навіть коли міняються вага і повторення. Легкі тижні не враховуються. Торкнись вправи — відкриються м\'язи й техніка, історія і рекорди.</div>' +
+    '<div class="grp-note' + whyCls('str') + '">Прогнозований 1ПМ — розрахунковий максимум на 1 повторення (формула Еплі) з найкращого підходу тренування, у вазі обтяження — як пишеш у поле «Вага». Для вправ з власною вагою — скільки можна було б почепити на 1 повторення (+25 кг), для гантелей в обох руках — вага однієї (×2). Так видно прогрес, навіть коли міняються вага і повторення. Легкі тижні не враховуються. Торкнись вправи — відкриються м\'язи й техніка, історія і рекорди.</div>' +
     '</div></div>');
 
   // 2. За весь час (07.12) і регулярність
