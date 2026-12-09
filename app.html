@@ -1598,6 +1598,21 @@ body.resting{padding-bottom:calc(196px + var(--tabh));}
 .ln-hard + .ln-hard{margin-top:16px;} .ln-hard ol{list-style:none; margin:6px 0 0; padding:0;}
 .ln-hard li{display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:7px 0; border-top:1px solid var(--border); font-size:14px; font-weight:600;}
 .ln-hard li span{min-width:0; overflow-wrap:anywhere;} .ln-hard li em{font-style:normal; font-size:12px; font-weight:700; color:var(--secondary); white-space:nowrap;}
+.lw-day{display:flex; align-items:center; gap:10px; width:100%; padding:12px 2px; border:0; border-top:1px solid var(--border); background:none; color:inherit; font:inherit; text-align:left; cursor:pointer;}
+.lw-day:first-child{border-top:0; padding-top:2px;}
+.lw-day > b{flex:1; min-width:0; font-size:14.5px; font-weight:700;}
+.lw-day .lw-c{display:inline-flex; align-items:center; gap:5px; font-size:13px; font-weight:700; color:var(--secondary);}
+.lw-day .lw-c + .lw-c{margin-left:10px;}
+.lw-day svg{width:16px; height:16px; color:var(--muted); flex:none; transform:rotate(-90deg);}
+.lw-more{display:block; margin:8px auto 0;}
+.lw-h{display:flex; align-items:center; font-size:13px; font-weight:700; color:var(--secondary); margin:14px 2px 8px;} .lw-h span{margin-left:auto; color:var(--muted);}
+.lw-h:first-child{margin-top:4px;}
+.lw{padding:2px 14px;}
+.lw-r{display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 14px; padding:10px 0; border-top:1px solid var(--border);}
+.lw-r:first-child{border-top:0;}
+.lw-r b{font-size:15px; font-weight:700; color:var(--primary); overflow-wrap:anywhere;} .lw-r span{font-size:14px; font-weight:600; color:var(--secondary); text-align:right; margin-left:auto; overflow-wrap:anywhere;}
+.ln-chip.lw-go{border:0; cursor:pointer; font:inherit; font-size:12px; font-weight:700;}
+.cal-info .lw-go{margin-left:8px;}
 /* ── Мови, дизайн 08.12: великі числа, мало тексту ── */
 .ln-fc{display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; margin-top:14px; padding:10px 12px; border-radius:var(--r-md); background:var(--sunk);}
 .ln-fc span{font-size:12px; font-weight:700; color:var(--muted);} .ln-fc b{font-family:var(--display); font-size:16px; color:var(--primary);}
@@ -5751,6 +5766,49 @@ function langQueueChart(S){
   });
   return o + '</svg>';
 }
+/* ── Нові слова по днях (09.12): обидві сторони картки. Завантажуються на вимогу — по 14 днів за запит ── */
+var LANG_W = { days: {}, pushed: null, req: null };
+function langDayName(d){
+  var n = dayNum(d), t = dayNum(todayLocal());
+  if (n === t) return 'сьогодні';
+  if (n === t - 1) return 'вчора';
+  return WD_SHORT[(new Date(n * 86400000).getUTCDay() + 6) % 7] + ', ' + fmtDate(d);
+}
+function langWordsFor(d, cb){
+  var pushed = LANG.data && LANG.data.pushed;
+  if (LANG_W.pushed !== pushed){ LANG_W.days = {}; LANG_W.pushed = pushed; }   // прийшла нова відправка з Anki — кеш застарів
+  if (LANG_W.days[d]) return cb(LANG_W.days[d]);
+  var from = dayStr(dayNum(d) - 13);
+  google.script.run
+    .withSuccessHandler(function(res){
+      for (var k = dayNum(res.from); k <= dayNum(res.to); k++) LANG_W.days[dayStr(k)] = { es: [], en: [] };
+      (res.words || []).forEach(function(w){ var x = LANG_W.days[w.d]; if (x && x[w.l]) x[w.l].push(w); });
+      cb(LANG_W.days[d] || { es: [], en: [] });
+    })
+    .withFailureHandler(function(e){ cb(null, errText(e)); })
+    .getLangWords({ u: PROFILE.id, from: from, to: d });
+}
+function openLangWords(d){
+  var x = langBy()[d], n = langV(x, 'all', 9);
+  LANG_W.req = d;
+  el('sheetTitle').textContent = 'Нові слова';
+  el('sheetSub').textContent = langDayName(d) + (n ? ' · ' + n + ' ' + plural(n, 'слово', 'слова', 'слів') : '');
+  el('sheetList').innerHTML = '<div class="h-empty">Завантажую…</div>';
+  openSheet();
+  langWordsFor(d, function(res, err){
+    if (LANG_W.req !== d || el('sheet').classList.contains('hidden')) return;
+    if (!res){ el('sheetList').innerHTML = '<div class="h-empty">' + esc(err || 'Не вдалося завантажити') + '</div>'; return; }
+    var LN = { es: 'Іспанська', en: 'Англійська' };
+    var html = ['es', 'en'].map(function(lang){
+      var list = res[lang]; if (!list.length) return '';
+      return '<div class="lw-h"><i class="ln-flag ln-' + lang + '"></i>' + LN[lang] + '<span>' + list.length + '</span></div>' +
+        '<div class="card lw">' + list.map(function(w){
+          return '<div class="lw-r"><b>' + esc(w.a || '—') + '</b><span>' + esc(w.b || '') + '</span></div>';
+        }).join('') + '</div>';
+    }).join('');
+    el('sheetList').innerHTML = html || '<div class="h-empty">' + (n ? 'Слова за цей день ще не прийшли — онови доповнення в Anki (версія з новими словами) і натисни «Відправити статистику мов».' : 'Цього дня нових слів не було.') + '</div>';
+  });
+}
 function renderLang(){
   if (skLeave('langView', function(){ if (view === 'lang') renderLang(); })) return;
   show('lang'); view = 'lang';
@@ -5783,7 +5841,7 @@ function renderLang(){
       '<div class="ln-day-h">' + flag(lang) + LN[lang] + '</div>' +
       '<div class="ln-day-v">' + (n ? esc(fmtN(n)) : '—') + '</div>' +
       '<div class="ln-day-s">' + (n ? plural(n, 'відповідь', 'відповіді', 'відповідей') + ' · ' + esc(langMin(langZ(x, 1))) : (lag ? 'ще не прийшло' : 'ще не займався')) + '</div>' +
-      (nw ? '<span class="ln-chip">+' + nw + ' ' + wordsLbl(nw) + '</span>' : '') +
+      (nw ? (v3 ? '<button type="button" class="ln-chip lw-go" data-d="' + today + '">+' + nw + ' ' + wordsLbl(nw) + ' ›</button>' : '<span class="ln-chip">+' + nw + ' ' + wordsLbl(nw) + '</span>') : '') +
       goalBar(n, G[lang + 'N'], 'відп.') + goalBar(nw, G[lang + 'W'], v3 ? 'сл.' : 'нов.') +
     '</div>';
   };
@@ -5796,6 +5854,20 @@ function renderLang(){
     '<div class="ln-days">' + dayCol('es') + dayCol('en') + '</div>' + goalEd +
     (lag ? '<div class="ln-lag">Дані до ' + esc(fmtDate(dayStr(to))) + ' — свіжі прийдуть після синхронізації Anki на ПК</div>' : '') +
   '</div>';
+
+  /* ── Нові слова по днях: торкнись дня — список слів з обох сторін картки ── */
+  var wordsHtml = '';
+  if (v3 && first0 !== null){
+    var span = 7 + (LANG.wMore || 0) * 14, rows = [], lo = Math.max(first0, to - span + 1);
+    for (var k = to; k >= lo; k--){
+      var ds = dayStr(k), xe = langZ(by[ds] && by[ds].es, 9), xn = langZ(by[ds] && by[ds].en, 9);
+      if (!(xe + xn)) continue;
+      rows.push('<button type="button" class="lw-day lw-go" data-d="' + ds + '"><b>' + esc(langDayName(ds)) + '</b>' +
+        (xe ? '<span class="lw-c">' + flag('es') + xe + '</span>' : '') + (xn ? '<span class="lw-c">' + flag('en') + xn + '</span>' : '') + ICO.chev + '</button>');
+    }
+    if (rows.length) wordsHtml = '<div class="section"><div class="lbl-row"><span class="lbl">Нові слова</span><span class="hint">торкнись дня</span></div><div class="panel">' +
+      rows.join('') + (lo > first0 ? '<button type="button" class="btn lw-more" id="lnWMore">Раніше</button>' : '') + '</div></div>';
+  }
 
   /* ── Колоди: слова з початку, смуга карток за станом, утримання / зрілі / черга ── */
   /* Прогноз (08.12): коли буде почато всі слова колоди при теперішньому темпі.
@@ -5885,7 +5957,9 @@ function renderLang(){
       var v = y && y[lang]; if (!v || !v[0]) return;
       parts.push(lang.toUpperCase() + ' ' + v[0] + ' · ' + langMin(v[1]));
     });
-    info = '<b>' + WD_SHORT[(new Date(dayNum(LANG.sel) * 86400000).getUTCDay() + 6) % 7] + ', ' + esc(fmtDate(LANG.sel)) + '</b><span>' + esc(parts.length ? parts.join(' · ') : 'без Anki') + '</span>';
+    var nwSel = v3 ? langV(y, 'all', 9) : 0;
+    info = '<b>' + WD_SHORT[(new Date(dayNum(LANG.sel) * 86400000).getUTCDay() + 6) % 7] + ', ' + esc(fmtDate(LANG.sel)) + '</b><span>' + esc(parts.length ? parts.join(' · ') : 'без Anki') + '</span>' +
+      (nwSel ? '<button type="button" class="link lw-go" data-d="' + LANG.sel + '">+' + nwSel + ' ' + wordsLbl(nwSel) + ' ›</button>' : '');
   }
   var n90 = 0; for (var k = tn - 89; k <= tn; k++) if (langV(by[dayStr(k)], f, 0) > 0) n90++;
   var calHtml = '<div class="section"><div class="lbl-row"><span class="lbl">Регулярність</span>' +
@@ -5926,7 +6000,7 @@ function renderLang(){
   var upd = !empty && !v3 ? '<div class="ln-upd">Онови доповнення в Anki (<code>rir_langs.ankiaddon</code>), щоб рахувались слова, утримання й стан колод</div>' : '';
 
   el('langView').innerHTML = (LANG.msg ? '<div class="ln-upd">' + esc(LANG.msg) + '</div>' : '') + setup + upd +
-    todayHtml + deckHtml + weekHtml + calHtml + hardHtml;
+    todayHtml + wordsHtml + deckHtml + weekHtml + calHtml + hardHtml;
 
   each('#lnF button', el('langView'), function(b){
     b.addEventListener('click', function(){ LANG.f = b.getAttribute('data-f'); store('LangF', LANG.f); renderLang(); });
@@ -5934,6 +6008,10 @@ function renderLang(){
   each('#lnGrid .cal-c[data-d]', el('langView'), function(b){
     b.addEventListener('click', function(){ var d = b.getAttribute('data-d'); LANG.sel = LANG.sel === d ? null : d; renderLang(); });
   });
+  each('.lw-go', el('langView'), function(b){
+    b.addEventListener('click', function(){ openLangWords(b.getAttribute('data-d')); });
+  });
+  if (el('lnWMore')) el('lnWMore').addEventListener('click', function(){ LANG.wMore = (LANG.wMore || 0) + 1; renderLang(); });
   el('lnGoalsBtn').addEventListener('click', function(){ LANG.goalOpen = !LANG.goalOpen; renderLang(); });
   if (el('lnGoalsX')) el('lnGoalsX').addEventListener('click', function(){ LANG.goalOpen = false; renderLang(); });
   if (el('lnGoalsOk')) el('lnGoalsOk').addEventListener('click', function(){
