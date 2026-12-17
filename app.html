@@ -1652,23 +1652,28 @@ body.resting{padding-bottom:calc(196px + var(--tabh));}
 .grp.ms-list{gap:2px;}
 .grp.ms-list > li{display:block; padding:0; cursor:default; border-radius:10px;}
 .grp.ms-list > li.on{background:var(--sunk);}
-.ms-b{display:grid; grid-template-columns:112px 1fr 66px; align-items:center; gap:10px; width:100%; padding:8px 6px; border:none; background:none; border-radius:10px; text-align:left; font:inherit; color:inherit; cursor:pointer;}
+.ms-b{display:grid; grid-template-columns:112px 1fr 88px; align-items:center; gap:8px; width:100%; padding:8px 6px; border:none; background:none; border-radius:10px; text-align:left; font:inherit; color:inherit; cursor:pointer;}
 .ms-bar{position:relative; height:12px; border-radius:7px; background:var(--surface); border:1.5px solid var(--ink-line); overflow:hidden;}
 .ms-bar .dn{position:absolute; left:0; top:0; bottom:0; transition:width .45s cubic-bezier(.22,1,.36,1);}
 .ms-bar .z{position:absolute; top:0; bottom:0; border-left:1px dashed var(--faint); z-index:1;}
+.ms-bar .tz{position:absolute; top:0; bottom:0; background:var(--tz-fill); pointer-events:none;}
+.ms-bar .te{position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background:var(--ink-line); opacity:.75; z-index:2; pointer-events:none;}
+.ms-mode{justify-content:center; margin:2px 0 6px;}
 .ms-b .g-v{display:flex; flex-direction:column; align-items:flex-end; line-height:1.15; font-size:13.5px; font-weight:800; font-variant-numeric:tabular-nums;}
 .ms-b .g-v .bs-dd{margin-left:4px; vertical-align:1px;}
 .ms-was{display:block; font-style:normal; font-size:11px; font-weight:600; color:var(--muted);}
-.ms-b .g-v small{font-size:10.5px; font-weight:600; color:var(--muted); white-space:nowrap;}
+.ms-b .g-v small{font-size:10px; font-weight:600; color:var(--muted); white-space:nowrap;}
 .ms-x{padding:4px 8px 12px;}
 .ms-ch{display:block; width:100%; height:auto;}
 .ms-ch .band{fill:var(--green-tint);} .ms-ch .gl{stroke:var(--border); stroke-width:1;}
 .ms-ch .ax{font:700 10px 'Manrope',system-ui,sans-serif; fill:var(--muted);}
-:root{--mz1:#E9C23A; --mz2:#8FCFA4; --mz3:#1E7A4B; --mz4:#E8735A;}
+:root{--mz1:#E9C23A; --mz2:#8FCFA4; --mz3:#1E7A4B; --mz4:#E8735A; --mzn:#B49A78;
+  --st1:#B8C6F4; --st2:#7D93E6; --st3:#3F57C6; --st4:#1B2670; --tz-fill:rgba(30,122,75,.18);}
+:root[data-theme="dark"]{--mzn:#9C8566; --st1:#33407A; --st2:#4F66C4; --st3:#8598F2; --st4:#CBD3FF; --tz-fill:rgba(127,224,168,.16);}
 :root[data-theme="dark"]{--mz1:#D9B43C; --mz2:#2F7A52; --mz3:#7FE0A8; --mz4:#F0846C;}
 :root[data-accent="pink"]{--mz2:#F2A9C6; --mz3:#B23A6E;}
 :root[data-accent="pink"][data-theme="dark"]{--mz2:#8E3A63; --mz3:#F39BC2;}
-.ms-ch .b.l1{fill:var(--mz1);} .ms-ch .b.l2{fill:var(--mz2);} .ms-ch .b.l3{fill:var(--mz3);} .ms-ch .b.l4{fill:var(--mz4);} .ms-ch .b.l5{fill:var(--fig-body);}
+.ms-ch .b.l1{fill:var(--mz1);} .ms-ch .b.l2{fill:var(--mz2);} .ms-ch .b.l3{fill:var(--mz3);} .ms-ch .b.l4{fill:var(--mz4);} .ms-ch .b.l5{fill:var(--mzn);}
 .ms-ch .b.dl{fill:var(--amber-line);} .ms-ch .b.live{fill:var(--plan-bar); stroke:var(--faint); stroke-width:1; stroke-dasharray:2 2;}
 .ms-leg{display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:4px; font-size:11.5px; font-weight:700; color:var(--secondary);}
 .ms-leg span{display:inline-flex; align-items:center; gap:5px;} .ms-leg i{width:10px; height:10px; border-radius:3px;}
@@ -3114,7 +3119,7 @@ function openWorkout(){ view = 'workout'; render(); window.scrollTo(0, 0); }
 /* Послідовна шкала: один відтінок, від світлого до темного. */
 /* У темній темі шкала навпаки: більше підходів — яскравіше. */
 /* Кольори — з CSS-токенів (--heat*, --lvl*, --fig-*): тема й акцент профілю міняються самим CSS. */
-var HEAT = [], LVL = [], FIG = {}, WKL = [];
+var HEAT = [], LVL = [], FIG = {}, WKL = [], STIM = [];
 /**
  * Рівень групи за тиждень (ефективні підходи): 0 — нема, 1 — мало (< 4), 2 — мінімум (4–9), 3 — робоча зона (10–20), 4 — дуже багато (> 20).
  * 17.12: межі — як у Code.gs (developmentOverview_) і в мета-аналізах доза-відповідь (Schoenfeld 2017, Pelland 2024).
@@ -3123,7 +3128,8 @@ var HEAT = [], LVL = [], FIG = {}, WKL = [];
 function wkLvl(n){ return !(n > 0) ? 0 : n < 4 ? 1 : n < 10 ? 2 : n <= 20 ? 3 : 4; }
 /*
  * Цілі об'єму по групах (17.12): профіль volTargets { група: [від, до, роль] } — група фарбується відносно своєї цілі:
- * 1 — нижче цілі, 3 — у цілі, 4 — вище цілі, 5 — група без цілі (сіра, лише показуємо). Немає volTargets — загальні зони wkLvl.
+ * 1 — нижче цілі, 3 — у цілі, 4 — вище цілі, 5 — група без цілі (окремий нейтральний колір, лише показуємо). Немає volTargets — загальні зони wkLvl.
+ * Силует має два режими (MUS.fig): «Ціль» — статус цілі групи, «Стимул» — шкала STIM за wkLvl від підходів кожної частини.
  */
 function volT(){ return (PROFILE && PROFILE.volTargets) || null; }
 function grpLvl(g, v){
@@ -3140,7 +3146,10 @@ function volNote(){
   var by = {}, order = [];
   Object.keys(T).forEach(function(g){ var t = T[g], k = (t[2] || 'ціль') + ' ' + t[0] + '–' + t[1]; if (!by[k]){ by[k] = []; order.push(k); } by[k].push(g); });
   return ' Цілі на тиждень — з профілю, кожна група фарбується відносно своєї: ' + order.map(function(k){ return k + ' (' + by[k].join(', ') + ')'; }).join('; ') +
-    '. Решта груп — без цілі, сірі: лише показуємо.';
+    '. Решта груп — без цілі (окремий нейтральний колір): лише показуємо. ' +
+    'У списку довжина смуги — ефективні підходи за однією шкалою для всіх (0–25), затінена ділянка — ціль групи, колір і підпис — статус цілі. ' +
+    'Перемикач над силуетом: «Ціль» — статус цілі, «Стимул» — усі м\'язи однією шкалою від світлого до темного (1–3, 4–9, 10–20, 20+) без урахування цілей; ' +
+    'у «Стимулі» кожна частина (головка, пучок) фарбується за своїми підходами.';
 }
 function grpZone(g, L){
   var T = volT();
@@ -3155,7 +3164,9 @@ function refreshPalette(){
     { max: 14.49, c: v('--mz3'), t: '10–14' }, { max: 999, c: v('--mz4'), t: '15+' } ];
   // зони м'язів: кожна — свій колір (мало — жовтий, мінімум — світло-зелений, робоча зона — насичений зелений, дуже багато — кораловий)
   WKL = [ { c: v('--fig-muscle'), t: '0' }, { c: v('--mz1'), t: 'мало до 4' }, { c: v('--mz2'), t: 'мінімум 4–9' }, { c: v('--mz3'), t: 'робоча зона 10–20' }, { c: v('--mz4'), t: 'дуже багато 20+' },
-    { c: v('--fig-body'), t: 'без цілі' } ];
+    { c: v('--mzn'), t: 'без цілі' } ];
+  // «Стимул» (17.12): одна шкала від світлого до темного за ефективними підходами, без цілей — куди реально йде навантаження
+  STIM = [ { c: v('--fig-muscle'), t: '0' }, { c: v('--st1'), t: '1–3' }, { c: v('--st2'), t: '4–9' }, { c: v('--st3'), t: '10–20' }, { c: v('--st4'), t: '20+' } ];
   LVL = [ { min: 0.8, c: v('--mz3'), t: 'основний' }, { min: 0.45, c: v('--mz2'), t: 'допоміжний' }, { min: 0, c: v('--mz1'), t: 'частково' } ];
   FIG = { skin: v('--fig-skin'), hair: v('--fig-hair'), muscle: v('--fig-muscle'), body: v('--fig-body'), line: v('--fig-line'), sel: v('--fig-sel'),
     hi: v('--fig-hi'), lo: v('--fig-lo'), shadow: v('--fig-shadow') };
@@ -3666,7 +3677,7 @@ var WK_HOP = false;   // перемикання тижня: блоки підс�
    Дані — Code.gs → getMuscleStats: по календарних тижнях, підхід × участь м'яза у вправі (бруси дають трицепсу 0,7 підходу).
    Середнє за тиждень рахується по завершених тижнях періоду: поточний тиждень ще триває, легкі тижні (deload) — окремо.
    Шкала зон (17.12, як у Code.gs): до 4 мало, 4–9 мінімум, 10–20 робоча зона, понад 20 дуже багато. */
-var MUS = { data: null, old: false, fetching: false, f: store('MusF') || '4', open: null, msg: '' };
+var MUS = { data: null, old: false, fetching: false, f: store('MusF') || '4', open: null, msg: '', fig: store('MusFig') === 'stim' ? 'stim' : 'goal' };
 var MUS_RANGES = [['1', 'тиждень'], ['4', 'місяць'], ['13', '3 міс.'], ['all', 'усе']];
    // назва групи з великої
 function musLs(res){ try { store('MusCache', JSON.stringify(res)); } catch (e) {} }
@@ -3805,17 +3816,24 @@ function renderWeek(){
   var was = function(n){ return pcnt ? '<em class="ms-was">було ' + n + '</em>' : ''; };
   var sessions = 0, unk = 0, sets = 0; P.base.forEach(function(w){ sessions += w.n; unk += w.unk || 0; sets += w.sets || 0; });
   var perW = P.base.length ? sessions / P.base.length : 0;
-  var col = function(k){ var g = partG[k]; if (!g || !ever[g]) return null; var L = grpLvl(g, avgG[g]); return L ? WKL[L].c : null; };
+  var stim = !!T && MUS.fig === 'stim';
+  var col = function(k){
+    var g = partG[k]; if (!g || !ever[g]) return null;
+    if (stim){ var s = wkLvl(avgP[k] != null ? avgP[k] : avgG[g]); return s ? STIM[s].c : null; }
+    var L = grpLvl(g, avgG[g]); return L ? WKL[L].c : null;
+  };
   var openG = MUS.open && avgG[MUS.open] != null ? MUS.open : null;
   var sel = openG ? (groups.filter(function(g){ return g[0] === openG; })[0] || [0, []])[1] : null;
   var unit = MUS.f === '1' ? 'за тиждень' : 'на тиждень';
 
   var rows = shown.map(function(g){
     var k = g[0], v = avgG[k], L = grpLvl(k, v), on = openG === k, tg = T ? T[k] : null;
-    var marks = T ? (tg ? [tg[0], tg[1]] : []) : [4, 10, 20];
+    var marks = T ? [] : [4, 10, 20], pc = function(m){ return Math.min(25, m) / 25 * 100; };
+    var zone = tg ? '<i class="tz" style="left:' + pc(tg[0]).toFixed(1) + '%;width:' + (pc(tg[1]) - pc(tg[0])).toFixed(1) + '%"></i>' +
+      '<i class="te" style="left:' + pc(tg[0]).toFixed(1) + '%"></i><i class="te" style="left:' + pc(tg[1]).toFixed(1) + '%"></i>' : '';
     var row = '<li class="ms-r' + (on ? ' on' : '') + '"><button type="button" class="ms-b" data-g="' + esc(k) + '" aria-expanded="' + on + '">' +
       '<span class="g-n">' + esc(cap1(k)) + '</span>' +
-      '<span class="ms-bar">' + marks.map(function(m){ return '<i class="z" style="left:' + (Math.min(25, m) / 25 * 100) + '%"></i>'; }).join('') +
+      '<span class="ms-bar">' + zone + marks.map(function(m){ return '<i class="z" style="left:' + pc(m) + '%"></i>'; }).join('') +
         '<span class="dn" style="width:' + Math.min(100, v / 25 * 100).toFixed(1) + '%;background:' + WKL[L].c + '"></span></span>' +
       '<span class="g-v"><span>' + fmt1z(v) + musDd(v, P.prevG ? (P.prevG[k] || 0) : null) + '</span><small>' + esc(grpZone(k, L)) + '</small></span></button>';
     if (on){
@@ -3845,9 +3863,12 @@ function renderWeek(){
         '<div><b>' + (cnt[1] + cnt[0]) + '</b><span>' + plural(cnt[1] + cnt[0], 'група', 'групи', 'груп') + (T ? ' нижче цілі' : ' — мало') + (pcnt ? was(pcnt[1] + pcnt[0]) : '') + '</span></div>' +
         '<div><b>' + fmtW(Math.round(perW * 10) / 10) + '</b><span>' + (MUS.f === '1' ? 'тренувань цього тижня' : 'тренувань на тиждень') + '</span></div>' +
       '</div>' +
+      (T ? '<div class="rng rng-s ms-mode" id="msM" role="group" aria-label="Як фарбувати силует">' + [['goal', 'Ціль'], ['stim', 'Стимул']].map(function(m){
+        return '<button type="button" data-m="' + m[0] + '" class="' + (MUS.fig === m[0] ? 'on' : '') + '" aria-pressed="' + (MUS.fig === m[0]) + '">' + m[1] + '</button>'; }).join('') + '</div>' : '') +
       '<div class="body-wrap" id="msFig"></div>' +
-      '<div class="legend wk-leg">' + (T ? [0, 1, 3, 4, 5] : [0, 1, 2, 3, 4]).map(function(i){ var h = WKL[i];
-        return '<span><i style="background:' + h.c + '"></i>' + (i ? (T ? VOL_ZONE[i] : h.t) : 'нема') + '</span>'; }).join('') + '</div>' +
+      '<div class="legend wk-leg">' + (stim ? STIM.map(function(h, i){ return '<span><i style="background:' + h.c + '"></i>' + (i ? h.t : 'нема') + '</span>'; }).join('') :
+        (T ? [0, 1, 3, 4, 5] : [0, 1, 2, 3, 4]).map(function(i){ var h = WKL[i];
+        return '<span><i style="background:' + h.c + '"></i>' + (i ? (T ? VOL_ZONE[i] : h.t) : 'нема') + '</span>'; }).join('')) + '</div>' +
       '<div class="grp-hd"><span>Група · ' + esc(P.label) + whyBtn('mus7') + '</span><span>' + esc(unit) + '</span></div>' +
       (P.cmp ? '<div class="bd-cmp" style="margin:0 6px 4px">▲▼ — ' + esc(P.cmp) + '</div>' : '') +
       '<ul class="grp ms-list">' + rows + '</ul>' +
@@ -3862,6 +3883,9 @@ function renderWeek(){
   musBindFatigue();
   each('#msF button', el('weekView'), function(b){
     b.addEventListener('click', function(){ MUS.f = b.getAttribute('data-f'); store('MusF', MUS.f); renderWeek(); });
+  });
+  each('#msM button', el('weekView'), function(b){
+    b.addEventListener('click', function(){ MUS.fig = b.getAttribute('data-m'); store('MusFig', MUS.fig); renderWeek(); });
   });
   each('.ms-b', el('weekView'), function(b){
     b.addEventListener('click', function(){ var g = b.getAttribute('data-g'); MUS.open = MUS.open === g ? null : g; renderWeek(); });
