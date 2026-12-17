@@ -20,7 +20,7 @@
 /* Профіль (чий журнал): групи, ключі налаштувань, тексти — з файлу профілю на сервері. */
 /* API_URL — у файлі config.js (посилання на розгортання Apps Script). */
 /* Профілі на випадок першого запуску; далі апка бере свіжі з сервера (зберігаються на телефоні). */
-var PROFILES = {"vitalii":{"id":"vitalii","name":"Віталій","title":"RIR - Gym Tracker","groups":["груди","спина","середня дельта","біцепс","трицепс","квадрицепс","біцепс стегна"],"skipGroups":[],"storePrefix":"gym","bwExamples":"підтягування, випади","body":"BodyMale","langs":true},"lina":{"id":"lina","name":"Ліна","title":"Lina GYM","groups":["квадрицепс","сідниці","біцепс стегна","спина","груди","трицепс"],"skipGroups":["трицепс"],"storePrefix":"lina","bwExamples":"віджимання, гіперекстензія, випади","body":"BodyFemale"}};
+var PROFILES = {"vitalii":{"id":"vitalii","name":"Віталій","title":"RIR - Gym Tracker","groups":["груди","спина","середня дельта","біцепс","трицепс","квадрицепс","біцепс стегна"],"skipGroups":[],"storePrefix":"gym","bwExamples":"підтягування, випади","body":"BodyMale","langs":true,"volTargets":{"середня дельта":[8,12,"пріоритет"],"груди":[8,12,"пріоритет"],"спина":[8,12,"пріоритет"],"біцепс":[8,12,"пріоритет"],"трицепс":[6,10,"ріст"],"задня дельта":[6,10,"ріст"],"трапеція":[6,10,"ріст"],"біцепс стегна":[3,8,"підтримка"],"сідниці":[3,8,"підтримка"],"квадрицепс":[3,8,"підтримка"],"поперек":[3,8,"підтримка"]}},"lina":{"id":"lina","name":"Ліна","title":"Lina GYM","groups":["квадрицепс","сідниці","біцепс стегна","спина","груди","трицепс"],"skipGroups":["трицепс"],"storePrefix":"lina","bwExamples":"віджимання, гіперекстензія, випади","body":"BodyFemale"}};
 var PROFILE = (function(){
   var q = new URLSearchParams(location.search).get('u'), u = '';
   try { u = (q || localStorage.getItem('gymLastU') || 'vitalii').toLowerCase(); if (q) localStorage.setItem('gymLastU', u); } catch (e) { u = (q || 'vitalii').toLowerCase(); }
@@ -1668,7 +1668,7 @@ body.resting{padding-bottom:calc(196px + var(--tabh));}
 :root[data-theme="dark"]{--mz1:#D9B43C; --mz2:#2F7A52; --mz3:#7FE0A8; --mz4:#F0846C;}
 :root[data-accent="pink"]{--mz2:#F2A9C6; --mz3:#B23A6E;}
 :root[data-accent="pink"][data-theme="dark"]{--mz2:#8E3A63; --mz3:#F39BC2;}
-.ms-ch .b.l1{fill:var(--mz1);} .ms-ch .b.l2{fill:var(--mz2);} .ms-ch .b.l3{fill:var(--mz3);} .ms-ch .b.l4{fill:var(--mz4);}
+.ms-ch .b.l1{fill:var(--mz1);} .ms-ch .b.l2{fill:var(--mz2);} .ms-ch .b.l3{fill:var(--mz3);} .ms-ch .b.l4{fill:var(--mz4);} .ms-ch .b.l5{fill:var(--fig-body);}
 .ms-ch .b.dl{fill:var(--amber-line);} .ms-ch .b.live{fill:var(--plan-bar); stroke:var(--faint); stroke-width:1; stroke-dasharray:2 2;}
 .ms-leg{display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:4px; font-size:11.5px; font-weight:700; color:var(--secondary);}
 .ms-leg span{display:inline-flex; align-items:center; gap:5px;} .ms-leg i{width:10px; height:10px; border-radius:3px;}
@@ -3115,15 +3115,47 @@ function openWorkout(){ view = 'workout'; render(); window.scrollTo(0, 0); }
 /* У темній темі шкала навпаки: більше підходів — яскравіше. */
 /* Кольори — з CSS-токенів (--heat*, --lvl*, --fig-*): тема й акцент профілю міняються самим CSS. */
 var HEAT = [], LVL = [], FIG = {}, WKL = [];
-/** Рівень групи за тиждень (прямі підходи): 0 — нема, 1 — мало (1–5), 2 — норма (6–9), 3 — оптимум (10–19), 4 — забагато (20+). Межі задав Віталій. */
-function wkLvl(n){ return !(n > 0) ? 0 : n < 6 ? 1 : n < 10 ? 2 : n < 20 ? 3 : 4; }
+/**
+ * Рівень групи за тиждень (ефективні підходи): 0 — нема, 1 — мало (< 4), 2 — мінімум (4–9), 3 — робоча зона (10–20), 4 — дуже багато (> 20).
+ * 17.12: межі — як у Code.gs (developmentOverview_) і в мета-аналізах доза-відповідь (Schoenfeld 2017, Pelland 2024).
+ * Понад 20 ріст не зупиняється, лише кожен наступний підхід дає менше, тому «дуже багато», а не «забагато».
+ */
+function wkLvl(n){ return !(n > 0) ? 0 : n < 4 ? 1 : n < 10 ? 2 : n <= 20 ? 3 : 4; }
+/*
+ * Цілі об'єму по групах (17.12): профіль volTargets { група: [від, до, роль] } — група фарбується відносно своєї цілі:
+ * 1 — нижче цілі, 3 — у цілі, 4 — вище цілі, 5 — група без цілі (сіра, лише показуємо). Немає volTargets — загальні зони wkLvl.
+ */
+function volT(){ return (PROFILE && PROFILE.volTargets) || null; }
+function grpLvl(g, v){
+  var T = volT();
+  if (!T) return wkLvl(v);
+  var t = T[g];
+  if (!t) return 5;
+  return !(v > 0) ? 0 : v < t[0] ? 1 : v <= t[1] ? 3 : 4;
+}
+var VOL_ZONE = ['не тренується', 'нижче цілі', '', 'у цілі', 'вище цілі', 'без цілі'];
+/** Пояснення цілей для «?»: ролі з профілю — «пріоритет 8–12: груди, спина…». */
+function volNote(){
+  var T = volT(); if (!T) return '';
+  var by = {}, order = [];
+  Object.keys(T).forEach(function(g){ var t = T[g], k = (t[2] || 'ціль') + ' ' + t[0] + '–' + t[1]; if (!by[k]){ by[k] = []; order.push(k); } by[k].push(g); });
+  return ' Цілі на тиждень — з профілю, кожна група фарбується відносно своєї: ' + order.map(function(k){ return k + ' (' + by[k].join(', ') + ')'; }).join('; ') +
+    '. Решта груп — без цілі, сірі: лише показуємо.';
+}
+function grpZone(g, L){
+  var T = volT();
+  if (!T) return MUS_ZONE[L];
+  var t = T[g];
+  return VOL_ZONE[L] + (t ? ' · ' + t[0] + '–' + t[1] : '');
+}
 function refreshPalette(){
   var v = cssVar;
   // одна шкала кольорів м'язів усюди — як у вкладці «М'язи» (07.12): жовтий → світло-зелений → насичений зелений → кораловий
   HEAT = [ { max: 0.49, c: v('--heat0'), t: '0' }, { max: 4.49, c: v('--mz1'), t: '1–4' }, { max: 9.49, c: v('--mz2'), t: '5–9' },
     { max: 14.49, c: v('--mz3'), t: '10–14' }, { max: 999, c: v('--mz4'), t: '15+' } ];
-  // зони м'язів: кожна — свій колір (мало — жовтий, норма — світло-зелений, оптимум — насичений зелений, забагато — кораловий), 07.12
-  WKL = [ { c: v('--fig-muscle'), t: '0' }, { c: v('--mz1'), t: 'мало 1–5' }, { c: v('--mz2'), t: 'норма 6–9' }, { c: v('--mz3'), t: 'оптимум 10–19' }, { c: v('--mz4'), t: 'забагато 20+' } ];
+  // зони м'язів: кожна — свій колір (мало — жовтий, мінімум — світло-зелений, робоча зона — насичений зелений, дуже багато — кораловий)
+  WKL = [ { c: v('--fig-muscle'), t: '0' }, { c: v('--mz1'), t: 'мало до 4' }, { c: v('--mz2'), t: 'мінімум 4–9' }, { c: v('--mz3'), t: 'робоча зона 10–20' }, { c: v('--mz4'), t: 'дуже багато 20+' },
+    { c: v('--fig-body'), t: 'без цілі' } ];
   LVL = [ { min: 0.8, c: v('--mz3'), t: 'основний' }, { min: 0.45, c: v('--mz2'), t: 'допоміжний' }, { min: 0, c: v('--mz1'), t: 'частково' } ];
   FIG = { skin: v('--fig-skin'), hair: v('--fig-hair'), muscle: v('--fig-muscle'), body: v('--fig-body'), line: v('--fig-line'), sel: v('--fig-sel'),
     hi: v('--fig-hi'), lo: v('--fig-lo'), shadow: v('--fig-shadow') };
@@ -3633,7 +3665,7 @@ var WK_HOP = false;   // перемикання тижня: блоки підс�
 /* ═══ М'ЯЗИ (вкладка замість «Тижня», 07.12): ефективні підходи по групах і головках за період ═══
    Дані — Code.gs → getMuscleStats: по календарних тижнях, підхід × участь м'яза у вправі (бруси дають трицепсу 0,7 підходу).
    Середнє за тиждень рахується по завершених тижнях періоду: поточний тиждень ще триває, легкі тижні (deload) — окремо.
-   Шкала зон — та сама, що була в «Тижні» (межі Віталія): 1–5 мало, 6–9 норма, 10–19 оптимум, 20+ забагато. */
+   Шкала зон (17.12, як у Code.gs): до 4 мало, 4–9 мінімум, 10–20 робоча зона, понад 20 дуже багато. */
 var MUS = { data: null, old: false, fetching: false, f: store('MusF') || '4', open: null, msg: '' };
 var MUS_RANGES = [['1', 'тиждень'], ['4', 'місяць'], ['13', '3 міс.'], ['all', 'усе']];
    // назва групи з великої
@@ -3701,7 +3733,7 @@ function musDd(v, pv){
   return '<span class="bs-dd">' + (d > 0 ? '▲' : '▼') + '\u2009' + fmt1z(Math.abs(d)) + '</span>';
 }
 function fmt1z(v){ return v > 0 && v < 0.05 ? '<0,1' : fmtW(Math.round(v * 10) / 10); }
-/** Тренд групи по тижнях: стовпчики, смуга оптимуму 10–19, поточний тиждень штрихований, легкий — бурштиновий. */
+/** Тренд групи по тижнях: стовпчики, смуга робочої зони 10–20, поточний тиждень штрихований, легкий — бурштиновий. */
 function musTrend(weeks, g){
   var N = weeks.length;
   if (N < 2) return '<div class="pg-cap">Тренд з\'явиться з другого тижня.</div>';
@@ -3709,12 +3741,13 @@ function musTrend(weeks, g){
   var vals = weeks.map(function(w){ return (w.g && w.g[g]) || 0; }), max = Math.max(22, Math.max.apply(null, vals) * 1.08);
   var y = function(v){ return top + h - v / max * h; };
   var cur = musMonday(todayLocal());
+  var T = volT(), tg = T ? T[g] : null, zl = tg ? tg[0] : 10, zh = tg ? tg[1] : 20;   // смуга — ціль групи або робоча зона
   var o = '<svg class="ms-ch" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="' + esc(cap1(g) + ': ефективні підходи по тижнях') + '">';
-  o += '<rect class="band" x="0" width="' + VW + '" y="' + y(20).toFixed(1) + '" height="' + (y(10) - y(20)).toFixed(1) + '"/>';
+  if (!T || tg) o += '<rect class="band" x="0" width="' + VW + '" y="' + y(zh).toFixed(1) + '" height="' + (y(zl) - y(zh)).toFixed(1) + '"/>';
   o += '<line class="gl" x1="0" x2="' + VW + '" y1="' + (top + h + .5) + '" y2="' + (top + h + .5) + '"/>';
   vals.forEach(function(v, i){
     var w = weeks[i], x0 = i * (bw + gap), hh = Math.max(v > 0 ? 2 : 0, v / max * h);
-    var cls = w.m === cur ? 'live' : w.dl ? 'dl' : 'l' + wkLvl(v);
+    var cls = w.m === cur ? 'live' : w.dl ? 'dl' : 'l' + grpLvl(g, v);
     if (hh > 0) o += '<rect class="b ' + cls + '" x="' + x0.toFixed(1) + '" y="' + (top + h - hh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="1.5"><title>' +
       esc(fmtDate(w.m) + ': ' + fmt1z(v) + (w.m === cur ? ' (триває)' : w.dl ? ' (легкий)' : '')) + '</title></rect>';
   });
@@ -3723,8 +3756,10 @@ function musTrend(weeks, g){
     o += '<text class="ax" x="' + (i === 0 ? x0 : i === N - 1 ? x0 + bw : x0 + bw / 2).toFixed(1) + '" y="' + (VH - 3) + '" text-anchor="' +
       (i === 0 ? 'start' : i === N - 1 ? 'end' : 'middle') + '">' + (+ds.slice(8, 10)) + '.' + ds.slice(5, 7) + '</text>';
   });
-  o += '<text class="ax" x="' + VW + '" y="' + (y(20) - 2).toFixed(1) + '" text-anchor="end">20</text>';
-  o += '<text class="ax" x="' + VW + '" y="' + (y(10) + 9).toFixed(1) + '" text-anchor="end">10</text>';
+  if (!T || tg){
+    o += '<text class="ax" x="' + VW + '" y="' + (y(zh) - 2).toFixed(1) + '" text-anchor="end">' + zh + '</text>';
+    o += '<text class="ax" x="' + VW + '" y="' + (y(zl) + 9).toFixed(1) + '" text-anchor="end">' + zl + '</text>';
+  }
   return o + '</svg>';
 }
 /** Картка втоми / легкого тижня — лише коли є що сказати. */
@@ -3741,7 +3776,7 @@ function musFatigueHtml(){
     '<button class="btn" id="dlSkip" type="button">Не зараз</button></div></div>';
   return '';
 }
-var MUS_ZONE = ['не тренується', 'мало', 'норма', 'оптимум', 'забагато'];
+var MUS_ZONE = ['не тренується', 'мало', 'мінімум', 'робоча зона', 'дуже багато'];
 function renderWeek(){
   if (WK_HOP){ WK_HOP = false; var wv = el('weekView'); wv.classList.remove('sk-out'); void wv.offsetWidth; wv.classList.add('sk-out'); clearTimeout(wv._skOut); wv._skOut = setTimeout(function(){ wv.classList.remove('sk-out'); }, 900); }
   show('week');
@@ -3764,27 +3799,29 @@ function renderWeek(){
   // групи, яких не було ні разу за весь час, — окремим рядком унизу
   var ever = {}; all.forEach(function(w){ Object.keys(w.g || {}).forEach(function(k){ if (w.g[k] > 0) ever[k] = 1; }); });
   var shown = groups.filter(function(g){ return ever[g[0]]; }), never = groups.filter(function(g){ return !ever[g[0]]; });
-  var cnt = [0, 0, 0, 0, 0], pcnt = P.prevG ? [0, 0, 0, 0, 0] : null;
-  shown.forEach(function(g){ cnt[wkLvl(avgG[g[0]])]++; if (pcnt) pcnt[wkLvl(P.prevG[g[0]] || 0)]++; });
+  var T = volT();
+  var cnt = [0, 0, 0, 0, 0, 0], pcnt = P.prevG ? [0, 0, 0, 0, 0, 0] : null;
+  shown.forEach(function(g){ cnt[grpLvl(g[0], avgG[g[0]])]++; if (pcnt) pcnt[grpLvl(g[0], P.prevG[g[0]] || 0)]++; });
   var was = function(n){ return pcnt ? '<em class="ms-was">було ' + n + '</em>' : ''; };
   var sessions = 0, unk = 0, sets = 0; P.base.forEach(function(w){ sessions += w.n; unk += w.unk || 0; sets += w.sets || 0; });
   var perW = P.base.length ? sessions / P.base.length : 0;
-  var col = function(k){ var g = partG[k]; if (!g || !ever[g]) return null; var L = wkLvl(avgG[g]); return L ? WKL[L].c : null; };
+  var col = function(k){ var g = partG[k]; if (!g || !ever[g]) return null; var L = grpLvl(g, avgG[g]); return L ? WKL[L].c : null; };
   var openG = MUS.open && avgG[MUS.open] != null ? MUS.open : null;
   var sel = openG ? (groups.filter(function(g){ return g[0] === openG; })[0] || [0, []])[1] : null;
   var unit = MUS.f === '1' ? 'за тиждень' : 'на тиждень';
 
   var rows = shown.map(function(g){
-    var k = g[0], v = avgG[k], L = wkLvl(v), on = openG === k;
+    var k = g[0], v = avgG[k], L = grpLvl(k, v), on = openG === k, tg = T ? T[k] : null;
+    var marks = T ? (tg ? [tg[0], tg[1]] : []) : [4, 10, 20];
     var row = '<li class="ms-r' + (on ? ' on' : '') + '"><button type="button" class="ms-b" data-g="' + esc(k) + '" aria-expanded="' + on + '">' +
       '<span class="g-n">' + esc(cap1(k)) + '</span>' +
-      '<span class="ms-bar"><i class="z" style="left:' + (6 / 25 * 100) + '%"></i><i class="z" style="left:' + (10 / 25 * 100) + '%"></i><i class="z" style="left:' + (20 / 25 * 100) + '%"></i>' +
+      '<span class="ms-bar">' + marks.map(function(m){ return '<i class="z" style="left:' + (Math.min(25, m) / 25 * 100) + '%"></i>'; }).join('') +
         '<span class="dn" style="width:' + Math.min(100, v / 25 * 100).toFixed(1) + '%;background:' + WKL[L].c + '"></span></span>' +
-      '<span class="g-v"><span>' + fmt1z(v) + musDd(v, P.prevG ? (P.prevG[k] || 0) : null) + '</span><small>' + esc(MUS_ZONE[L]) + '</small></span></button>';
+      '<span class="g-v"><span>' + fmt1z(v) + musDd(v, P.prevG ? (P.prevG[k] || 0) : null) + '</span><small>' + esc(grpZone(k, L)) + '</small></span></button>';
     if (on){
       var parts = g[1].filter(function(p){ return avgP[p] > 0 || all.some(function(w){ return w.p && w.p[p] > 0; }); });
       row += '<div class="ms-x">' + musTrend(P.chart, k) +
-        '<div class="ms-leg"><span><i class="band"></i>оптимум 10–19</span>' + (P.chart.some(function(w){ return w.dl; }) ? '<span><i class="dl"></i>легкий тиждень</span>' : '') +
+        '<div class="ms-leg">' + (T ? (tg ? '<span><i class="band"></i>ціль ' + tg[0] + '–' + tg[1] + '</span>' : '') : '<span><i class="band"></i>робоча зона 10–20</span>') + (P.chart.some(function(w){ return w.dl; }) ? '<span><i class="dl"></i>легкий тиждень</span>' : '') +
           '<span><i class="live"></i>поточний</span></div>' +
         (parts.length > 1 ? '<ul class="ms-parts">' + parts.map(function(p){
           return '<li><span>' + esc(MUS_NAME[p] || p) + '</span><b>' + fmt1z(avgP[p]) + '</b></li>';
@@ -3804,12 +3841,13 @@ function renderWeek(){
     }).join('') + '</div>' +
     (all.length ? '<div class="wk-card card">' +
       '<div class="cal-top">' +
-        '<div><b>' + cnt[3] + '</b><span>' + plural(cnt[3], 'група', 'групи', 'груп') + ' в оптимумі' + (pcnt ? was(pcnt[3]) : '') + '</span></div>' +
-        '<div><b>' + (cnt[1] + cnt[0]) + '</b><span>' + plural(cnt[1] + cnt[0], 'група', 'групи', 'груп') + ' — мало' + (pcnt ? was(pcnt[1] + pcnt[0]) : '') + '</span></div>' +
+        '<div><b>' + cnt[3] + '</b><span>' + plural(cnt[3], 'група', 'групи', 'груп') + (T ? ' у цілі' : ' у робочій зоні') + (pcnt ? was(pcnt[3]) : '') + '</span></div>' +
+        '<div><b>' + (cnt[1] + cnt[0]) + '</b><span>' + plural(cnt[1] + cnt[0], 'група', 'групи', 'груп') + (T ? ' нижче цілі' : ' — мало') + (pcnt ? was(pcnt[1] + pcnt[0]) : '') + '</span></div>' +
         '<div><b>' + fmtW(Math.round(perW * 10) / 10) + '</b><span>' + (MUS.f === '1' ? 'тренувань цього тижня' : 'тренувань на тиждень') + '</span></div>' +
       '</div>' +
       '<div class="body-wrap" id="msFig"></div>' +
-      '<div class="legend wk-leg">' + WKL.map(function(h, i){ return '<span><i style="background:' + h.c + '"></i>' + (i ? h.t : 'нема') + '</span>'; }).join('') + '</div>' +
+      '<div class="legend wk-leg">' + (T ? [0, 1, 3, 4, 5] : [0, 1, 2, 3, 4]).map(function(i){ var h = WKL[i];
+        return '<span><i style="background:' + h.c + '"></i>' + (i ? (T ? VOL_ZONE[i] : h.t) : 'нема') + '</span>'; }).join('') + '</div>' +
       '<div class="grp-hd"><span>Група · ' + esc(P.label) + whyBtn('mus7') + '</span><span>' + esc(unit) + '</span></div>' +
       (P.cmp ? '<div class="bd-cmp" style="margin:0 6px 4px">▲▼ — ' + esc(P.cmp) + '</div>' : '') +
       '<ul class="grp ms-list">' + rows + '</ul>' +
@@ -3818,7 +3856,7 @@ function renderWeek(){
       '<div class="grp-note' + whyCls('mus7') + '">Ефективний підхід — зроблений підхід × участь м\'яза у вправі: 3 підходи брусів дають грудям 3, трицепсу 3 × 0,7 = 2,1, передній дельті 3 × 0,55 ≈ 1,7. ' +
         'Так рахують непрямі підходи в найбільшому огляді доза-відповідь (Pelland та ін., 67 досліджень: непрямий підхід ≈ половина прямого найкраще пояснює ріст м\'язів). ' +
         'Група рахується за найбільшою участю серед її частин (жим лежачи — 1 підхід на груди, а не 1 + 0,6). Середнє — по завершених тижнях періоду; поточний тиждень ще триває, легкі тижні не беруться. ' +
-        'Участь м\'язів у вправах — орієнтир за біомеханікою, а не точні відсотки.</div>' +
+        'Участь м\'язів у вправах — орієнтир за біомеханікою, а не точні відсотки.' + volNote() + '</div>' +
     '</div>' : '<div class="prg-empty">Ще немає жодного тренування з підходами.</div>');
 
   musBindFatigue();
@@ -4100,9 +4138,9 @@ paintThemeBtn();
 
 /* ─── міні-силует у шапці тренування: ефективні підходи цього тренування (поточна вправа — наживо з полів) ─── */
 /* Силует тренування (шапка й «Готово»): ефективні підходи на м'яз за одне тренування → ті самі 4 кольори, що в «М'язах».
-   Межі — тижневі зони, поділені на ~3 тренування (мало < 2, норма 2–3,4, оптимум 3,5–10,9); від 11 за раз — «забагато»:
+   Межі — тижневі зони, поділені на ~3 тренування (мало < 1,3, мінімум 1,3–3,2, робоча зона 3,3–10,9); від 11 за раз — «дуже багато»:
    за мета-регресією Pelland та ін. користь від підходів на м'яз за одне тренування після ~11 сильно спадає. */
-var MINI_LV = [0.5, 2, 3.5, 11];
+var MINI_LV = [0.5, 1.3, 3.3, 11];
 var miniPrev = {};
 function sessionMuscles(){
   var e = {}, live = (view === 'workout' && el('sets')) ? readSets() : null;
@@ -6043,7 +6081,8 @@ langTabs();
         if (!res || res.error){ if (!W) showError((res && res.error) || 'Немає даних'); return; }
         DAYS = mergeDays(res.days || []);
         if (res.profile){ try { localStorage.setItem('gymProfile.' + PROFILE.id, JSON.stringify(res.profile)); } catch (e) {}
-          if (res.profile.langs != null && !!res.profile.langs !== !!PROFILE.langs){ PROFILE.langs = !!res.profile.langs; langTabs(); } }
+          if (res.profile.langs != null && !!res.profile.langs !== !!PROFILE.langs){ PROFILE.langs = !!res.profile.langs; langTabs(); }
+          PROFILE.volTargets = res.profile.volTargets || null; }
         var old = WC.gen > 0 && (busy || Q.length > 0);
         if (res.workout) wcPut(res.workout, old);
         unpack(res.pack).forEach(function(w){ wcPut(w, old); });
