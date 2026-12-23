@@ -33,8 +33,11 @@ var PERF = [];
 var google = { script: { run: (function(){
   function call(fn, args, ok, fail){
     var t0 = Date.now(), body = JSON.stringify({ fn: fn, args: args });
-    fetch(API_URL, { method: 'POST', body: body, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', cache: 'no-store',
+    // 23.12: без відповіді 60 с — обриваємо (на iPhone запит може «застрягнути» у фоні); запис потім повториться сам
+    var ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(function(){ ac.abort(); }, 60000) : null;
+    fetch(API_URL, { method: 'POST', body: body, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', cache: 'no-store', signal: ac ? ac.signal : undefined,
       keepalive: (fn === 'saveResults' || fn === 'saveDay') && body.length < 60000 })
+      .then(function(r){ clearTimeout(tm); return r; }, function(e){ clearTimeout(tm); throw e && e.name === 'AbortError' ? new Error('Таблиця довго не відповідає') : e; })
       .then(function(r){ return r.text(); })
       .then(function(t){
         var d;
@@ -1475,6 +1478,11 @@ body.struct-busy #exWrap, body.struct-busy .bar, body.struct-busy .tabs, body.st
 .ch-read{min-height:20px; font-size:13px; font-weight:700; margin:2px 2px 6px; font-variant-numeric:tabular-nums;}
 .section.bd-near{margin-top:24px;}
 .bd-stats{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.bd-td{display:grid; grid-template-columns:1fr 1fr; gap:10px;} .bd-td > div{min-width:0;}
+.bd-td small{display:block; font-size:12px; font-weight:700; color:var(--secondary);}
+.bd-td b{display:block; margin-top:2px; font-family:var(--display); font-size:22px; font-weight:700; line-height:1.2; white-space:nowrap;}
+.bd-td b i{font-family:'Manrope',sans-serif; font-style:normal; font-size:12px; font-weight:700; color:var(--secondary); margin-left:4px;}
+.bd-td em{display:block; font-style:normal; font-size:12px; font-weight:600; color:var(--secondary); margin-top:2px;}
 .bs{background:var(--sunk); border-radius:var(--r-md); padding:10px 12px; min-width:0;}
 button.bs{display:block; width:100%; padding:8px 10px; text-align:left; border:2px solid transparent; font:inherit; color:inherit; cursor:pointer; transition:transform .06s ease, box-shadow .06s ease, border-color .15s ease, background .15s ease;}
 button.bs:active{transform:translate(2px,2px);}
@@ -2014,16 +2022,24 @@ function note(msg){ el('barNote').textContent = msg || ''; }
    Поки сервер не віддав день, у якому вже є ці зміни, апка показує їх поверх даних сервера (overlay). ── */
 var PEND = {}, FLY = [];
 function pkOf(date, name){ return date + '|' + norm(name); }
+/** Повтор однієї вправи, яку сервер не записав: знову в чергу, якщо відтоді її не змінили. */
+function pendRetry(x, sec){
+  setTimeout(function(){
+    var e = PEND[x.k];
+    if (!e || e.p !== x || e.st !== 'err' || Q.some(function(y){ return y.k === x.k; })) return;
+    e.st = 'q'; Q.push(x); pump();
+  }, sec * 1000);
+}
 function pendSave(){
   var keep = {}, now = Date.now();
-  Object.keys(PEND).forEach(function(k){ var e = PEND[k]; if (e.st !== 'ok' || now - e.t < 3600000) keep[k] = { p: e.p, st: e.st, t: e.t }; });
+  Object.keys(PEND).forEach(function(k){ var e = PEND[k]; if (e.st !== 'ok' || now - e.t < 3600000) keep[k] = { p: e.p, st: e.st, t: e.t, n: e.n || 0, err: e.err || '' }; });
   PEND = keep;
   try { store('Pend', JSON.stringify(keep)); } catch (e) {}
 }
 function pendLoad(){
   try { PEND = JSON.parse(store('Pend') || '{}') || {}; } catch (e) { PEND = {}; }
   Q = [];
-  Object.keys(PEND).forEach(function(k){ var e = PEND[k]; if (e.st !== 'ok'){ e.st = 'q'; Q.push(e.p); } });
+  Object.keys(PEND).forEach(function(k){ var e = PEND[k]; if (e.st !== 'ok'){ e.st = 'q'; e.n = 0; Q.push(e.p); } });
   Q.sort(function(a, b){ return (PEND[a.k].t || 0) - (PEND[b.k].t || 0); });
 }
 function paintSync(){
@@ -2061,10 +2077,17 @@ function pump(){
       ((res && res.results) || []).forEach(function(r, i){
         var x = sent[i], e = x && PEND[x.k];
         if (!x) return;
-        if (r.ok){ if (e && e.p === x){ e.st = 'ok'; e.t = Date.now(); } applyDur(r); }
-        else { if (e && e.p === x) delete PEND[x.k]; errs.push(x.name + ': ' + r.err); }
+        if (r.ok){ if (e && e.p === x){ e.st = 'ok'; e.t = Date.now(); e.n = 0; e.err = ''; } applyDur(r); }
+        else if (e && e.p === x){
+          // 23.12: не викидаємо — лишаємо на телефоні й повторюємо (сервер щоразу шукає рядок наново за датою й назвою)
+          e.st = 'err'; e.n = (e.n || 0) + 1; e.err = r.err;
+          if (e.n < 6) pendRetry(x, [3, 8, 20, 60, 120][e.n - 1]);
+        }
       });
-      if (errs.length){ saveErr = errs.join('; '); note('Не збережено — ' + saveErr); } else note('');
+      // «не збережено» тримається, доки є хоч одна незаписана вправа, — а не зникає після наступного вдалого запису
+      Object.keys(PEND).forEach(function(k){ var e = PEND[k]; if (e.st === 'err') errs.push(e.p.name + ': ' + e.err); });
+      saveErr = errs.join('; ');
+      note(saveErr ? 'Не збережено — ' + saveErr + ' · повторюю' : '');
       pendSave(); wcClear();
       pump();
     })
@@ -2084,6 +2107,7 @@ function pump(){
     .saveResults({ u: PROFILE.id, list: FLY });
 }
 window.addEventListener('online', function(){ if (!busy && Q.length){ clearTimeout(PUMP_T); pump(); } });
+document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible' && !busy && Q.length){ clearTimeout(PUMP_T); pump(); } });
 function runIdle(){ var cbs = idleCbs; idleCbs = []; cbs.forEach(function(f){ f(); }); wcSoon(3000); }
 /* Незбережені зміни поверх даних сервера: показуємо те, що вписав, доки сервер не поверне те саме. */
 function exSig(o){
@@ -5281,6 +5305,34 @@ function e1Chart(pts){
 }
 
 /** Темп за період: вага — нахил прямої (кг за тиждень), решта — середнє за день серед днів із записом. */
+/*
+ * Витрата енергії (23.12): за 28 днів до вчора (сьогоднішні калорії ще неповні).
+ * Витрата ≈ середні калорії − темп ваги (кг/день, лінійна регресія) × 7 700 ккал/кг.
+ * Лише коли є ≥ 14 днів з калоріями (≥ 75 % днів вікна) і ≥ 10 зважувань на проміжку ≥ 14 днів — інакше «мало даних».
+ * Похибка ± — 95 % від похибки нахилу ваги (вода й їжа щодня гойдають вагу); 7 700 ккал/кг — груба оцінка (Hall 2008),
+ * на початку дефіциту частина втрати — глікоген і вода, тож перші тижні витрата завищена.
+ */
+function bodyTdee(by, tN){
+  var to = tN - 1, from = to - 27, xs = [], ys = [], kc = [], first = null;
+  for (var d = from; d <= to; d++){
+    var e = by[dayStr(d)]; if (!e) continue;
+    if (e.kg != null){ xs.push(d); ys.push(e.kg); }
+    if (e.kcal != null) kc.push(e.kcal);
+    if (first === null && (e.kg != null || e.kcal != null)) first = d;
+  }
+  var res = { kN: kc.length, wN: xs.length, from: from, to: to };
+  // калорії мають бути майже щодня від першого запису у вікні — пропуски занижують середнє
+  if (kc.length < 14 || kc.length < 0.75 * (to - first + 1) || xs.length < 10 || xs[xs.length - 1] - xs[0] < 13) return res;
+  var mx = avgOf(xs), my = avgOf(ys), num = 0, den = 0;
+  xs.forEach(function(x, i){ num += (x - mx) * (ys[i] - my); den += (x - mx) * (x - mx); });
+  var b = num / den, a = my - b * mx, sse = 0;
+  xs.forEach(function(x, i){ var r = ys[i] - (a + b * x); sse += r * r; });
+  var se = Math.sqrt(sse / (xs.length - 2) / den);
+  var kAvg = avgOf(kc);
+  res.ok = true; res.kcal = kAvg; res.slope = b;
+  res.tdee = kAvg - b * 7700; res.err = 1.96 * se * 7700; res.def = res.tdee - kAvg;
+  return res;
+}
 function periodStats(by, from, to){
   var xs = [], ys = [], sum = { steps: [], kcal: [], p: [], f: [], c: [] };
   for (var d = from; d <= to; d++){
@@ -5396,6 +5448,17 @@ function renderBody(){
           st('Кроки', S.steps == null ? '—' : esc(fmtN(S.steps)), '', esc(goalDays(by, 'steps', from, tN)), dTag('steps', fmtN), 'steps') +
           st('Б / Ж / В', S.p == null && S.f == null && S.c == null ? '—' : '<span class="bt-mac">' + MAC.map(function(m){ return '<span style="--c:' + m[2] + '">' + (S[m[0]] == null ? '—' : fmtN(S[m[0]])) + '</span>'; }).join('<i>/</i>') + '</span>', '', (protKg == null ? '' : 'білок ' + esc(fmtW(Math.round(protKg * 10) / 10)) + ' г/кг · орієнтир 1,6–2,2') + (goalDays(by, 'p', from, tN) ? '<br>білок: ' + esc(goalDays(by, 'p', from, tN)) : '') + (A.p != null && B.p != null ? '<span class="bs-mac-d">' + MAC.map(function(x){ return '<span>' + x[1].charAt(0) + dTag(x[0], fmtN) + '</span>'; }).join('') + '</span>' : ''), '', 'mac') +
         '</div></div></div>' +
+    (function(){
+      var T = bodyTdee(by, tN), r10 = function(v){ return fmtN(Math.round(v / 10) * 10); };
+      var body = T.ok ? '<div class="bd-td"><div><small>Витрата</small><b>≈ ' + esc(r10(T.tdee)) + '<i>ккал</i></b><em>± ' + esc(r10(T.err)) + '</em></div>' +
+          '<div><small>' + (T.def >= 0 ? 'Дефіцит' : 'Профіцит') + '</small><b>≈ ' + esc(r10(Math.abs(T.def))) + '<i>ккал/день</i></b><em>їси ' + esc(r10(T.kcal)) + '</em></div></div>'
+        : '<div class="pg-cap">Мало даних: потрібно ≥ 14 днів з калоріями і ≥ 10 зважувань за 28 днів (зараз ' + T.kN + ' і ' + T.wN + ').</div>';
+      return '<div class="section"><div class="lbl-row"><span class="lbl">Витрата енергії' + whyBtn('bdTdee') + '</span><span class="hint">28 днів до вчора</span></div><div class="panel">' + body +
+        '<div class="grp-note' + whyCls('bdTdee') + '">Рахується з того, що ти вже вносиш: середні калорії за 28 днів мінус зміна ваги. Темп ваги — пряма через усі зважування (а не перше й останнє), ' +
+        'кожен кілограм — ≈ 7 700 ккал. «±» — межі, у яких з 95 % ймовірністю лежить витрата з огляду на щоденні коливання ваги. ' +
+        'Це груба оцінка: 7 700 ккал/кг — середнє (Hall, 2008); у перші тижні дефіциту йде ще й вода з глікогеном, тож витрата буде завищена. Недописані калорії занижують середнє — тоді й витрата занижена.</div>' +
+      '</div></div>';
+    })() +
     '<div class="section bd-near"><div class="lbl-row"><span class="lbl">Графік: ' + esc({ kg: 'вага', steps: 'кроки', kcal: 'калорії', mac: 'білки, жири, вуглеводи', well: 'сон і сили' }[M] || '') + '</span><button type="button" class="link" id="bdWell">' + (M === 'well' ? 'Показники' : 'Сон і сили') + '</button></div>' +
       '<div class="panel">' +
         (chart || '<div class="pg-cap" style="padding:24px 0; text-align:center">За цей період ще немає записів' + (M === 'kg' ? ' (потрібно хоча б два)' : '') + '.</div>') +
