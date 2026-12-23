@@ -1631,49 +1631,94 @@ body.resting{padding-bottom:calc(196px + var(--tabh));}
 .ln-day-v{font-family:var(--display); font-weight:700; font-size:34px; line-height:1.15; margin-top:6px; color:var(--primary);}
 .ln-day-s{font-size:12.5px; font-weight:600; color:var(--secondary); margin-top:2px;}
 .ln-chip{display:inline-block; margin-top:8px; padding:3px 8px; border-radius:999px; background:var(--surface); font-size:12px; font-weight:700; color:var(--primary);}
-.ln-hero{position:relative;}
-.ln-hero-top{display:flex; justify-content:space-between; align-items:flex-start; gap:12px;}
-.ln-hero-l{display:flex; align-items:center; gap:6px; font-size:13px; font-weight:800; color:var(--secondary);}
-.ln-hero-v{font-family:var(--display); font-weight:700; font-size:44px; line-height:1.05; margin-top:4px; color:var(--primary);}
-.ln-hero-v span{font-family:'Manrope',system-ui,sans-serif; font-size:15px; font-weight:700; color:var(--secondary); margin-left:8px;}
-.ln-hero-s{display:flex; gap:14px; margin-top:4px; font-size:13px; font-weight:700; color:var(--secondary);}
-.ln-streak{display:flex; flex-direction:column; align-items:center; min-width:74px; padding:8px 10px 10px; border-radius:var(--r-md); background:var(--amber-tint); border:1.5px solid var(--amber-line);}
-.ln-streak .ln-flame{width:30px; height:30px; fill:#F08A24;} .ln-streak b{font-family:var(--display); font-size:24px; line-height:1.1; color:var(--primary);}
-.ln-streak small{font-size:11px; font-weight:700; color:var(--secondary); text-align:center; line-height:1.2;}
+/* ── Мови v4 (23.12) ── */
+.ln-top-h{display:flex; align-items:center; gap:10px; margin-bottom:12px;} .ln-top-h > b{font-size:17px; font-weight:800;}
+.ln-top-h .hint{margin-left:auto; display:flex; align-items:center; gap:4px; font-size:12px; font-weight:700; color:var(--muted);}
+.ln-streak{display:inline-flex; align-items:center; gap:3px; padding:3px 9px 3px 6px; border-radius:999px; background:var(--amber-tint); border:1.5px solid var(--amber-line);}
+.ln-streak .ln-flame{width:18px; height:18px; fill:#F08A24;} .ln-streak b{font-family:var(--display); font-size:15px; line-height:1; color:var(--primary);}
+.ln-streak small{font-size:11px; font-weight:700; color:var(--secondary);}
 .ln-streak.off{background:var(--sunk); border-color:var(--border);} .ln-streak.off .ln-flame{fill:var(--faint);}
 .ln-streak.wait .ln-flame{animation:lnPulse 1.6s ease-in-out infinite;}
-@keyframes lnPulse{50%{transform:scale(1.12); opacity:.75;}}
+@keyframes lnPulse{50%{transform:scale(1.18); opacity:.7;}}
 @media (prefers-reduced-motion: reduce){ .ln-streak.wait .ln-flame{animation:none;} }
-.ln-wg{display:block; width:100%; height:auto; margin-top:12px;} .ln-wg .es{fill:var(--lang-es);} .ln-wg .en{fill:var(--lang-en); opacity:.85;}
-.ln-wg .ax{font:700 10px 'Manrope',system-ui,sans-serif; fill:var(--muted);} .ln-wg .gl{stroke:var(--border); stroke-width:1;}
-.ln-ms-n{margin-top:12px;} .ln-ms-h{display:flex; justify-content:space-between; gap:10px; font-size:13px; font-weight:700; color:var(--secondary);} .ln-ms-h b{color:var(--primary);}
-.ln-ms-b{height:10px; border-radius:6px; background:var(--sunk); overflow:hidden; margin-top:6px;}
-.ln-ms-b i{display:block; height:100%; border-radius:6px; background:linear-gradient(90deg, var(--lang-es), var(--lang-en));}
-.ln-ms-b.sm{height:6px; margin-top:6px;} .ln-ach .ln-ms-b{background:var(--surface);}
-.ln-hero-w{margin-top:10px; font-size:12.5px; font-weight:700; color:var(--amber-tx);}
-.ln-ring{display:block; width:96px; height:96px; margin:8px auto 2px;}
-.ln-ring .ln-trk{fill:none; stroke:var(--surface); stroke-width:9;} .ln-ring .ln-arc{fill:none; stroke-width:9; stroke-linecap:round; transition:stroke-dasharray .6s cubic-bezier(.22,1,.36,1);}
-.ln-r-es .ln-ao{stroke:var(--lang-es);} .ln-r-es .ln-ai{stroke:var(--lang-es); opacity:.55;}
-.ln-r-en .ln-ao{stroke:var(--lang-en);} .ln-r-en .ln-ai{stroke:var(--lang-en); opacity:.55;}
-.ln-ring text{font-family:var(--display); font-weight:700; font-size:15px; fill:var(--primary);}
-.ln-ring .ck{fill:none; stroke:var(--green-dark); stroke-width:5; stroke-linecap:round; stroke-linejoin:round;}
-.ln-day{text-align:center;} .ln-day-h{text-align:left;}
-.ln-day-g{display:flex; flex-direction:column; gap:1px; margin-top:4px; font-size:12px; font-weight:700; color:var(--secondary);} .ln-day-g .ok{color:var(--green-dark);}
+.ln-nudge{margin:-4px 0 10px; font-size:12.5px; font-weight:700; color:var(--amber-tx);}
+.ln-day{text-align:center; transition:box-shadow .3s;} .ln-day-h{text-align:left;}
+.ln-day.done{box-shadow:inset 0 0 0 2px var(--green);}
+.ln-ring{display:block; width:100px; height:100px; margin:6px auto 2px;}
+.ln-ring .ln-trk{fill:none; stroke:var(--surface); stroke-width:9;} .ln-ring .ln-arc{fill:none; stroke-width:9; stroke-linecap:round;}
+.ln-r-es .ln-ao{stroke:var(--lang-es);} .ln-r-es .ln-ai{stroke:var(--lang-es); opacity:.5;}
+.ln-r-en .ln-ao{stroke:var(--lang-en);} .ln-r-en .ln-ai{stroke:var(--lang-en); opacity:.5;}
+.ln-ring text{font-family:var(--display); font-weight:700; font-size:16px; fill:var(--primary);} .ln-ring text.sm{font-size:12.5px;}
+.ln-ring text.ln-t1{font-family:'Manrope',system-ui,sans-serif; font-size:9px; font-weight:800; fill:var(--muted);}
+.ln-m.ln-long b{font-size:15px !important; line-height:1.25; white-space:normal;}
+.ln-ring .ln-ck{fill:none; stroke:var(--green-dark); stroke-width:5.5; stroke-linecap:round; stroke-linejoin:round;}
+.ln-day-g{display:flex; flex-direction:column; gap:1px; margin-top:2px; font-size:12px; font-weight:700; color:var(--secondary);}
+.ln-day-g .ok{color:var(--green-dark);} .ln-day-g .due{color:var(--amber-tx);}
 .ln-wk{display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:14px;}
 .ln-wd{display:flex; flex-direction:column; align-items:center; gap:4px;} .ln-wd small{font-size:11px; font-weight:700; color:var(--muted);}
 .ln-wd i{display:grid; place-items:center; width:30px; height:30px; border-radius:50%; border:2px dashed var(--border);}
-.ln-wd svg{width:18px; height:18px; fill:none; stroke:#fff; stroke-width:3; stroke-linecap:round; stroke-linejoin:round;}
+.ln-wd svg, .ln-cal svg, .ln-cal-leg svg{width:70%; height:70%; fill:none; stroke:#fff; stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round;}
 .ln-wd.full i{background:var(--green); border:2px solid var(--green);} .ln-wd.part i{background:var(--cal2); border:2px solid var(--cal2);}
 .ln-wd.miss i{border:2px solid var(--border); background:var(--sunk);} .ln-wd.wait i{border-style:dotted;}
 .ln-wd.today small{color:var(--primary);} .ln-wd.today i{box-shadow:0 0 0 2px var(--surface), 0 0 0 4px var(--ink-line);}
-.ln-achs{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
-.ln-ach{display:flex; gap:10px; align-items:flex-start; padding:12px; border-radius:var(--r-md); background:var(--sunk); min-width:0;}
-.ln-ach-t{min-width:0; flex:1;} .ln-ach-t b{display:block; font-size:13.5px;} .ln-ach-t span{display:block; font-size:12px; font-weight:700; color:var(--secondary); margin-top:1px;}
-.ln-ach-t em{display:block; font-style:normal; font-size:11.5px; font-weight:600; color:var(--muted); margin-top:4px;}
-.ln-medal{flex:none; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:var(--surface); border:2px dashed var(--border);}
+.ln-wod{margin-top:14px;}
+.ln-wod-h{display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:13px; font-weight:800; color:var(--secondary);} .ln-wod-h .hint{font-size:11.5px; font-weight:600; color:var(--muted);}
+.ln-wod-w{display:flex; align-items:center; justify-content:center; gap:6px; margin:14px 0 8px; text-align:center;}
+.ln-wod-w b{font-family:var(--display); font-size:26px; line-height:1.2; color:var(--primary); overflow-wrap:anywhere;} .ln-wod-w.ld{color:var(--muted); font-size:22px;}
+.ln-wod-b{display:block; width:100%; padding:10px 12px; border-radius:var(--r-md); border:2px dashed var(--border); background:var(--sunk); font:inherit; font-size:14px; font-weight:700; color:var(--muted); cursor:pointer;}
+.ln-wod-b.open{border-style:solid; border-color:var(--ink-line); color:var(--primary); background:var(--surface); font-size:16px;}
+.ln-wod-n{display:block; margin:8px auto 0; font-size:12.5px;}
+.ln-dcs{display:flex; gap:8px; overflow-x:auto; margin:14px -4px 0; padding:2px 4px 6px; scrollbar-width:none;} .ln-dcs::-webkit-scrollbar{display:none;}
+.ln-dc{flex:none; display:flex; flex-direction:column; gap:3px; padding:8px 12px; border-radius:var(--r-md); border:1.5px solid var(--border); background:var(--surface); font:inherit; text-align:left; cursor:pointer;}
+.ln-dc b{font-size:12.5px; font-weight:800; color:var(--primary); white-space:nowrap;} .ln-dc span{font-size:12px; font-weight:700; color:var(--secondary); white-space:nowrap;}
+.ln-hero-top{display:flex; justify-content:space-between; align-items:flex-end; gap:12px;}
+.ln-hero-v{font-family:var(--display); font-weight:700; font-size:42px; line-height:1.05; color:var(--primary);}
+.ln-hero-v span{font-family:'Manrope',system-ui,sans-serif; font-size:14px; font-weight:700; color:var(--secondary); margin-left:8px;}
+.ln-hero-m{text-align:right;} .ln-hero-m b{display:block; font-family:var(--display); font-size:22px; color:var(--green-dark);} .ln-hero-m span{font-size:11.5px; font-weight:700; color:var(--secondary);}
+.ln-hero-s{display:flex; gap:14px; margin-top:4px; font-size:13px; font-weight:700; color:var(--secondary);}
+.ln-wg{display:block; width:100%; height:auto; margin-top:10px;} .ln-wg .es{fill:var(--lang-es);} .ln-wg .en{fill:var(--lang-en); opacity:.85;}
+.ln-wg .ax, .ln-rc .ax{font:700 10px 'Manrope',system-ui,sans-serif; fill:var(--muted);} .ln-wg .gl{stroke:var(--border); stroke-width:1;}
+.ln-ms-n{margin-top:12px;} .ln-ms-h{display:flex; justify-content:space-between; gap:10px; font-size:13px; font-weight:700; color:var(--secondary);} .ln-ms-h b{color:var(--primary);}
+.ln-split{display:flex; height:10px; border-radius:6px; background:var(--sunk); overflow:hidden; margin-top:6px;} .ln-split i{display:block; height:100%;}
+.ln-split .es{background:var(--lang-es);} .ln-split .en{background:var(--lang-en);}
+.ln-ms-b{height:8px; border-radius:6px; background:var(--sunk); overflow:hidden; margin-top:6px;} .ln-ms-b i{display:block; height:100%; border-radius:6px; background:var(--green);}
+.ln-ms-4{grid-template-columns:repeat(4,1fr) !important;} .ln-ms-4 .ln-m b small{font-size:12px; color:var(--muted); font-family:'Manrope',sans-serif;}
+.ln-recs{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.ln-rec{padding:10px 12px; border-radius:var(--r-md); background:var(--sunk); min-width:0;}
+.ln-rec b{display:block; font-family:var(--display); font-size:22px; line-height:1.15; color:var(--primary);} .ln-rec span{display:block; font-size:12px; font-weight:700; color:var(--secondary);}
+.ln-rec em{display:block; font-style:normal; font-size:11.5px; font-weight:600; color:var(--muted); margin-top:2px;}
+.ln-rec.new{background:var(--gold-tint); box-shadow:inset 0 0 0 2px var(--gold-line);} .ln-rec.new em{color:var(--gold); font-weight:800;}
+.ln-mds{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:14px; text-align:center;}
+.ln-md b{display:block; margin-top:6px; font-size:12.5px; font-weight:800; color:var(--primary); white-space:nowrap;} .ln-md small{display:block; font-size:10.5px; font-weight:700; color:var(--muted);}
+.ln-medal{display:grid; place-items:center; width:46px; height:46px; margin:0 auto; border-radius:50%; background:var(--sunk); border:2px dashed var(--border);}
 .ln-medal span{font-family:var(--display); font-size:11px; font-weight:700; color:var(--muted);}
-.ln-ach.got .ln-medal{border:2px solid var(--ink-line); box-shadow:var(--hard-sm);} .ln-ach.got .ln-medal span{color:#3A2A00;}
-.ln-medal.l1, .ln-medal.l2{background:#E8B88A;} .ln-medal.l3, .ln-medal.l4{background:#D5DAE0;} .ln-medal.l5, .ln-medal.l6{background:#F2CF55;} .ln-medal.l7, .ln-medal.l8{background:#9FE0E8;}
+.ln-md.got .ln-medal{border:2px solid var(--ink-line); box-shadow:var(--hard-sm);} .ln-md.got .ln-medal span{color:#2E2200;}
+.ln-medal.t1{background:radial-gradient(circle at 35% 30%, #F6CFA6, #C98A50);} .ln-medal.t2{background:radial-gradient(circle at 35% 30%, #F4F6F8, #AEB6BF);}
+.ln-medal.t3{background:radial-gradient(circle at 35% 30%, #FFF0A8, #E2B32A);} .ln-medal.t4{background:radial-gradient(circle at 35% 30%, #E3FBFF, #6FCFDC);}
+.ln-next{margin-top:14px;}
+.ln-fresh{display:flex; align-items:center; gap:8px; margin-bottom:12px; padding:10px 12px; border-radius:var(--r-md); background:var(--gold-tint); box-shadow:inset 0 0 0 2px var(--gold-line); font-size:13px; font-weight:700; color:var(--primary);}
+.ln-fresh .ln-flame{width:20px; height:20px; fill:#F08A24; flex:none;}
+.ln-rc-h{font-size:12.5px; font-weight:800; color:var(--secondary); margin-bottom:4px;}
+.ln-rt{display:grid; gap:6px 6px; align-items:center; margin:6px 0 4px;}
+.ln-rt-h{font-size:11px; font-weight:700; color:var(--muted); text-align:center;}
+.ln-rt-l{display:flex; align-items:center; font-size:12.5px; font-weight:800; color:var(--secondary);}
+.ln-rt-c{display:block; padding:7px 0; border-radius:8px; text-align:center; font-family:var(--display); font-size:14px; font-weight:700; font-variant-numeric:tabular-nums;}
+.ln-rt-c.ok, .lg-sq.ln-rt-ok{background:var(--green-tint); color:var(--green-dark); box-shadow:inset 0 0 0 1.5px var(--green);}
+.ln-rt-c.lo, .lg-sq.ln-rt-lo{background:var(--amber-tint); color:var(--amber-tx); box-shadow:inset 0 0 0 1.5px var(--amber-edge);}
+.ln-rt-c.hi, .lg-sq.ln-rt-hi{background:var(--sunk); color:var(--lang-en); box-shadow:inset 0 0 0 1.5px var(--lang-en);}
+.ln-rt-c.few{opacity:.55;} .ln-rt-c.no{color:var(--faint); font-family:inherit;}
+.ln-rc{display:block; width:100%; height:auto;} .ln-rc .band{fill:var(--green-tint);}
+.ln-rl{fill:none; stroke-width:2.5; stroke-linejoin:round;} .ln-rl.es{stroke:var(--lang-es);} .ln-rl.en{stroke:var(--lang-en);}
+.ln-rp{stroke:var(--surface); stroke-width:2;} .ln-rp.es{fill:var(--lang-es);} .ln-rp.en{fill:var(--lang-en);}
+.ln-rp.few{fill:var(--surface); stroke-width:2.5;} .ln-rp.few.es{stroke:var(--lang-es);} .ln-rp.few.en{stroke:var(--lang-en);}
+.lg-sq.ln-band{background:var(--green-tint); box-shadow:inset 0 0 0 1px var(--border);}
+.ln-rt + .ln-leg + .ln-deck{margin-top:14px; padding-top:14px; border-top:1px dashed var(--border);}
+.ln-reg{display:grid; grid-template-columns:auto 1fr; align-items:baseline; column-gap:8px; margin-bottom:14px;}
+.ln-reg b{font-family:var(--display); font-size:28px; color:var(--primary);} .ln-reg span{font-size:13px; font-weight:700; color:var(--secondary);} .ln-reg .ln-ms-b{grid-column:1 / -1;}
+.ln-cal .cal-c{display:grid; place-items:center; box-shadow:none;} .ln-cal .cal-c.ln-full{background:var(--green);} .ln-cal .cal-c.ln-act{background:var(--cal2);}
+.ln-cal .cal-c.ln-miss{background:var(--sunk); box-shadow:inset 0 0 0 1.5px var(--border);}
+.ln-cal-leg i{display:inline-grid; place-items:center; width:14px; height:14px; border-radius:4px; vertical-align:-2px;}
+.ln-cal-leg i.ln-full{background:var(--green);} .ln-cal-leg i.ln-act{background:var(--cal2);} .ln-cal-leg i.ln-miss{background:var(--sunk); box-shadow:inset 0 0 0 1.5px var(--border);}
 .ln-gb{height:6px; border-radius:3px; background:var(--surface); overflow:hidden; margin-top:10px;} .ln-gb i{display:block; height:100%; border-radius:3px; background:var(--muted);}
 .ln-gb.ok i{background:var(--green);}
 .ln-gl{font-size:11.5px; font-weight:700; color:var(--muted); margin-top:4px;} .ln-gl.ok{color:var(--green-dark);}
@@ -6022,48 +6067,31 @@ function openLangWords(d){
     el('sheetList').innerHTML = html || '<div class="h-empty">' + (n ? 'Слова за цей день ще не прийшли — онови доповнення в Anki (версія з новими словами) і натисни «Відправити статистику мов».' : 'Цього дня нових слів не було.') + '</div>';
   });
 }
-/* ═══ Мови v3 (23.12): красивіше й мотивуючіше. Нагорі «Словник» (скільки слів уже вивчаєш, ріст, наступна позначка, серія),
-   «Сьогодні» — кільця цілей у кольорах мов і смужка тижня, «Досягнення» — сходинки за словами, серією, відповідями й часом.
-   Усе рахується з тих самих даних Anki, що й раніше; пояснення — під «?». ═══ */
+/* ═══ Мови v4 (23.12): вкладка перебудована після окремого огляду.
+   Порядок: Сьогодні (що лишилось до цілі, серія, черга, тиждень) → Слово дня → Словник → Тиждень (лише завершені дні) →
+   Рекорди й досягнення → Пам'ять (утримання по тижнях, колоди) → Регулярність → Складні слова.
+   Кожне число — в одному місці; невідоме (Anki ще не синхронізувався) — «—», а не 0; прогнози — лише з ≥ 7 днями темпу й без точної дати. ═══ */
 var LANG_MS = [50, 100, 250, 500, 750, 1000, 1500, 2000, 3000, 4000, 5000, 7500, 10000];
 var LANG_ACH = [
-  ['w', 'Слова', [50, 100, 250, 500, 1000, 2000, 3000, 5000], function(n){ return plural(n, 'слово', 'слова', 'слів'); }],
-  ['s', 'Серія', [3, 7, 14, 30, 60, 100, 180, 365], function(n){ return plural(n, 'день', 'дні', 'днів') + ' поспіль'; }],
-  ['a', 'Відповіді', [500, 1000, 2500, 5000, 10000, 25000, 50000], function(n){ return plural(n, 'відповідь', 'відповіді', 'відповідей'); }],
-  ['h', 'Час', [1, 5, 10, 25, 50, 100, 250], function(n){ return 'год'; }]
+  ['w', 'Слова', [50, 100, 250, 500, 1000, 2000, 3000, 5000], 'сл.'],
+  ['s', 'Рекорд серії', [3, 7, 14, 30, 60, 100, 180, 365], 'дн.'],
+  ['a', 'Відповіді', [500, 1000, 2500, 5000, 10000, 25000, 50000], 'відп.'],
+  ['h', 'Час', [1, 5, 10, 25, 50, 100, 250], 'год']
 ];
 var LANG_FLAME = '<svg class="ln-flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 3.1-1 4.9-2.6 6.6C7.8 10.8 6.3 12.5 6.3 15a5.7 5.7 0 0 0 11.4 0c0-2.1-.9-3.7-2-5.1-.3 1.3-1 2.3-2.1 2.8.4-3.6-.3-7.4-1.6-10.2z"/></svg>';
-/** Кільця цілей дня: зовнішнє — відповіді, внутрішнє — нові слова (обидва — від цілі). Без цілі — лише доріжка. */
-function langRings(lang, n, g1, w, g2){
-  var C = function(r){ return 2 * Math.PI * r; };
+var LANG_CK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>';
+/** Кільця: зовнішнє — відповіді від цілі, внутрішнє — нові слова від цілі; у центрі — скільки лишилось, ✓ або «—». */
+function langRings(lang, n, g1, w, g2, center, done){
   var ring = function(r, v, g, cls){
-    var c = C(r), p = g > 0 ? Math.min(1, v / g) : 0;
+    var c = 2 * Math.PI * r, p = g > 0 && v != null ? Math.min(1, v / g) : 0;
     return '<circle class="ln-trk" cx="40" cy="40" r="' + r + '"/>' +
       (p > 0 ? '<circle class="ln-arc ' + cls + '" cx="40" cy="40" r="' + r + '" stroke-dasharray="' + (c * p).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 40 40)"/>' : '');
   };
-  var done = (g1 > 0 || g2 > 0) && (!(g1 > 0) || n >= g1) && (!(g2 > 0) || w >= g2);
-  return '<svg class="ln-ring ln-r-' + lang + (done ? ' done' : '') + '" viewBox="0 0 80 80" role="img" aria-label="Відповіді ' + n + (g1 > 0 ? ' з ' + g1 : '') + ', нові слова ' + w + (g2 > 0 ? ' з ' + g2 : '') + '">' +
+  return '<svg class="ln-ring ln-r-' + lang + (done ? ' done' : '') + '" viewBox="0 0 80 80" role="img" aria-label="' + esc(center.replace(/<[^>]+>/g, '')) + '">' +
     ring(34, n, g1, 'ln-ao') + ring(23, w, g2, 'ln-ai') +
-    (done ? '<path class="ck" d="M31 40.5l6 6 12-13"/>' : '<text x="40" y="45" text-anchor="middle">' + (n ? esc(fmtN(n)) : '—') + '</text>') + '</svg>';
-}
-/** Ріст словника від першого дня: накопичені нові слова, знизу іспанська, зверху англійська. */
-function langWordsChart(by, a, b){
-  var N = b - a + 1; if (N < 2) return '';
-  var es = 0, en = 0, ser = [];
-  for (var n = a; n <= b; n++){ var x = by[dayStr(n)]; es += x ? langZ(x.es, 9) : 0; en += x ? langZ(x.en, 9) : 0; ser.push([es, en]); }
-  var max = es + en; if (!(max > 0)) return '';
-  var VW = 300, VH = 74, top = 8, bot = 16, h = VH - top - bot;
-  var sx = function(i){ return (i / (N - 1) * VW).toFixed(1); }, sy = function(v){ return (top + h - v / max * h).toFixed(1); };
-  var line = function(f){ return ser.map(function(v, i){ return sx(i) + ',' + sy(f(v)); }).join(' '); };
-  var base = sx(N - 1) + ',' + (top + h) + ' ' + sx(0) + ',' + (top + h);
-  var o = '<svg class="ln-wg" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Ріст словника">';
-  o += '<polygon class="en" points="' + line(function(v){ return v[0] + v[1]; }) + ' ' + base + '"/>';
-  o += '<polygon class="es" points="' + line(function(v){ return v[0]; }) + ' ' + base + '"/>';
-  o += '<line class="gl" x1="0" x2="' + VW + '" y1="' + (top + h + .5) + '" y2="' + (top + h + .5) + '"/>';
-  var d0 = dayStr(a), d1 = dayStr(b);
-  o += '<text class="ax" x="0" y="' + (VH - 3) + '">' + (+d0.slice(8, 10)) + '.' + d0.slice(5, 7) + '</text>';
-  o += '<text class="ax" x="' + VW + '" y="' + (VH - 3) + '" text-anchor="end">' + (+d1.slice(8, 10)) + '.' + d1.slice(5, 7) + '</text>';
-  return o + '</svg>';
+    (done ? '<path class="ln-ck" d="M30 40.5l7 7 13-14"/>' : /^ще /.test(center)
+      ? '<text x="40" y="34" text-anchor="middle" class="ln-t1">ще</text><text x="40" y="50" text-anchor="middle"' + (center.length > 7 ? ' class="sm"' : '') + '>' + esc(center.slice(3)) + '</text>'
+      : '<text x="40" y="45" text-anchor="middle"' + (center.length > 4 ? ' class="sm"' : '') + '>' + esc(center) + '</text>') + '</svg>';
 }
 /** Чи виконані всі задані цілі дня (без цілей — чи займався взагалі). */
 function langDayDone(x, G){
@@ -6071,241 +6099,319 @@ function langDayDone(x, G){
   if (!set.length) return langV(x, 'all', 0) > 0;
   return set.every(function(g){ var v = x && x[g[1]]; return langZ(v, g[0].slice(2) === 'N' ? 0 : 9) >= G[g[0]]; });
 }
-/** Сходинка досягнення: скільки взято, остання взята і наступна. */
 function langAch(L, v){
   var got = L.filter(function(m){ return v >= m; }), next = L.filter(function(m){ return v < m; })[0];
   return { got: got.length, last: got.length ? got[got.length - 1] : null, next: next == null ? null : next, prev: got.length ? got[got.length - 1] : 0 };
+}
+function langK(v){ return v >= 1000 ? (Math.round(v / 100) / 10).toString().replace('.', ',') + 'k' : String(Math.round(v)); }
+function langDM(ds){ return (+ds.slice(8, 10)) + '.' + ds.slice(5, 7); }
+/** Ріст словника від першого дня: накопичені нові слова, знизу іспанська, зверху англійська. */
+function langWordsChart(by, a, b){
+  var N = b - a + 1; if (N < 2) return '';
+  var es = 0, en = 0, ser = [];
+  for (var n = a; n <= b; n++){ var x = by[dayStr(n)]; es += x ? langZ(x.es, 9) : 0; en += x ? langZ(x.en, 9) : 0; ser.push([es, en]); }
+  var max = es + en; if (!(max > 0)) return '';
+  var VW = 300, VH = 70, top = 6, bot = 16, h = VH - top - bot;
+  var sx = function(i){ return (i / (N - 1) * VW).toFixed(1); }, sy = function(v){ return (top + h - v / max * h).toFixed(1); };
+  var line = function(f){ return ser.map(function(v, i){ return sx(i) + ',' + sy(f(v)); }).join(' '); };
+  var base = sx(N - 1) + ',' + (top + h) + ' ' + sx(0) + ',' + (top + h);
+  var o = '<svg class="ln-wg" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Ріст словника">';
+  o += '<polygon class="en" points="' + line(function(v){ return v[0] + v[1]; }) + ' ' + base + '"/>';
+  o += '<polygon class="es" points="' + line(function(v){ return v[0]; }) + ' ' + base + '"/>';
+  o += '<line class="gl" x1="0" x2="' + VW + '" y1="' + (top + h + .5) + '" y2="' + (top + h + .5) + '"/>';
+  o += '<text class="ax" x="0" y="' + (VH - 3) + '">' + langDM(dayStr(a)) + '</text>';
+  o += '<text class="ax" x="' + VW + '" y="' + (VH - 3) + '" text-anchor="end">' + langDM(dayStr(b)) + '</text>';
+  return o + '</svg>';
+}
+/** Утримання по тижнях (пн–нд): таблиця — тижні в колонках, мови в рядках, у клітинці відсоток;
+    колір — зона (нижче 80 % — бурштин, 80–95 % — зелений, вище 95 % — синій), блідо й «≈» — менше 30 повторень за тиждень. */
+function langRetChart(by, wk0, nW, to){
+  var rows = ['es', 'en'].map(function(lang){
+    var any = false, cells = [];
+    for (var i = 0; i < nW; i++){
+      var a = wk0 + i * 7, r = langRet(by, lang, a, Math.min(a + 6, to));
+      if (r.n < 5){ cells.push('<span class="ln-rt-c no">—</span>'); continue; }
+      any = true;
+      var few = r.n < LANG_RET_MIN, z = r.p < 80 ? 'lo' : r.p <= 95 ? 'ok' : 'hi';
+      cells.push('<span class="ln-rt-c ' + z + (few ? ' few' : '') + '" title="' + r.ok + ' з ' + r.n + ' повторень">' + (few ? '≈' : '') + Math.round(r.p) + '%</span>');
+    }
+    return any ? '<span class="ln-rt-l"><i class="ln-flag ln-' + lang + '"></i>' + lang.toUpperCase() + '</span>' + cells.join('') : '';
+  }).filter(Boolean);
+  if (!rows.length) return '';
+  var head = '<span></span>';
+  for (var i = 0; i < nW; i++){ var ds = dayStr(wk0 + i * 7); head += '<span class="ln-rt-h">' + (i === nW - 1 && wk0 + i * 7 + 6 > to ? 'цей' : langDM(ds)) + '</span>'; }
+  return '<div class="ln-rt" style="grid-template-columns:44px repeat(' + nW + ',minmax(0,1fr))">' + head + rows.join('') + '</div>';
+}
+/** «≈ 5 тижнів», «≈ кінець січня» — без точної дати. */
+function langRoughWhen(days, tn){
+  if (days <= 1) return 'завтра';
+  if (days < 14) return '≈ ' + days + ' ' + plural(days, 'день', 'дні', 'днів');
+  if (days < 63) { var w = Math.round(days / 7); return '≈ ' + w + ' ' + plural(w, 'тиждень', 'тижні', 'тижнів'); }
+  var ds = dayStr(tn + days), d = +ds.slice(8, 10), m = +ds.slice(5, 7) - 1;
+  var MG = ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+  return '≈ ' + (d <= 10 ? 'початок' : d <= 20 ? 'середина' : 'кінець') + ' ' + MG[m] + (ds.slice(0, 4) !== dayStr(tn).slice(0, 4) ? ' ' + ds.slice(0, 4) : '');
+}
+/** Слово дня: стабільне на день (хеш дати), «інше» — наступне. */
+function langWodPick(list, ds, k){
+  if (!list.length) return null;
+  var h = 0, s = ds + ':' + (k || 0);
+  for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return list[Math.abs(h) % list.length];
+}
+function langWodHtml(ds){
+  var res = LANG_W.days[ds];
+  if (!res) return '<div class="ln-wod-w ld">…</div>';
+  var list = res.es.concat(res.en).filter(function(w){ return w.a; });
+  var w = langWodPick(list, ds, LANG.wodK);
+  if (!w) return '<div class="pg-cap">Слова за цей день ще не прийшли з Anki.</div>';
+  return '<div class="ln-wod-w"><i class="ln-flag ln-' + w.l + '"></i><b>' + esc(w.a) + '</b></div>' +
+    '<button type="button" class="ln-wod-b' + (LANG.wodOpen ? ' open' : '') + '" id="lnWodB">' + (LANG.wodOpen ? esc(w.b || '—') : 'показати переклад') + '</button>' +
+    (list.length > 1 ? '<button type="button" class="link ln-wod-n" id="lnWodN">інше слово</button>' : '');
+}
+function langWodBind(ds){
+  var box = el('lnWod'); if (!box) return;
+  if (el('lnWodB')) el('lnWodB').addEventListener('click', function(){ LANG.wodOpen = !LANG.wodOpen; box.innerHTML = langWodHtml(ds); langWodBind(ds); });
+  if (el('lnWodN')) el('lnWodN').addEventListener('click', function(){ LANG.wodK = (LANG.wodK || 0) + 1; LANG.wodOpen = false; box.innerHTML = langWodHtml(ds); langWodBind(ds); });
 }
 function renderLang(){
   if (skLeave('langView', function(){ if (view === 'lang') renderLang(); })) return;
   show('lang'); view = 'lang';
   var D = LANG.data; if (!D){ openLang(); return; }
-  /* Дизайн 08.12: на екрані — числа й графіки, пояснення — під «?». Одна думка на блок:
-     Сьогодні → Колоди (слова, смуга карток, утримання, зрілі, черга) → Тиждень → Регулярність → Складні слова. */
-  var today = todayLocal(), tn = dayNum(today), by = langBy(), f = LANG.f, G = D.goals || {}, S = D.snap || null;
+  var today = todayLocal(), tn = dayNum(today), by = langBy(), G = D.goals || {}, S = D.snap || null;
   var to = D.pushedTo && D.pushedTo < today ? dayNum(D.pushedTo) : tn;
   var lag = to < tn;
   var LN = { es: 'Іспанська', en: 'Англійська' };
   var empty = !(D.days || []).some(function(x){ return x.es[0] + x.en[0] > 0; });
-  var v2 = !!S || (D.days || []).some(function(x){ return x.es.length > 3; });
   var v3 = (D.days || []).some(function(x){ return x.es.length > 9; });
   var WI = v3 ? 9 : 2;
   var wordsLbl = function(n){ return v3 ? plural(n, 'слово', 'слова', 'слів') : plural(n, 'картка', 'картки', 'карток'); };
   var first0 = null; (D.days || []).forEach(function(x){ if (x.es[0] + x.en[0] > 0 && first0 === null) first0 = dayNum(x.d); });
   var t = by[today] || { es: [], en: [] };
   var flag = function(lang){ return '<i class="ln-flag ln-' + lang + '"></i>'; };
+  var wkMon = tn - (new Date(tn * 86400000).getUTCDay() + 6) % 7;
+  var streak = langStreak(by, 'all', to), best = Math.max(langBest(by, 'all'), streak);
+  var nbsp = function(s){ return String(s).replace(/\s/g, '\u00a0'); };
 
-  /* ── Сьогодні ── */
-  var goalBar = function(v, g, unit){
-    if (!(g > 0)) return '';
-    var ok = v >= g;
-    return '<div class="ln-gb' + (ok ? ' ok' : '') + '"><i style="width:' + Math.min(100, v / g * 100).toFixed(0) + '%"></i></div>' +
-      '<div class="ln-gl' + (ok ? ' ok' : '') + '">' + (ok ? '✓ ' : '') + esc(fmtN(v)) + ' / ' + esc(fmtN(g)) + ' ' + unit + '</div>';
-  };
+  /* ── 1. Сьогодні: що лишилось до цілі (у центрі кільця), серія, черга, смужка тижня ── */
   var dayCol = function(lang){
-    var x = t[lang], n = langZ(x, 0), nw = langZ(x, WI), g1 = G[lang + 'N'], g2 = G[lang + 'W'];
-    var gl = function(v, g, u){ return g > 0 ? '<span class="' + (v >= g ? 'ok' : '') + '">' + (v >= g ? '✓ ' : '') + esc(fmtN(v)) + ' / ' + esc(fmtN(g)) + ' ' + u + '</span>' : ''; };
-    return '<div class="ln-day ln-d-' + lang + '">' +
+    var x = t[lang], n = lag ? null : langZ(x, 0), nw = lag ? null : langZ(x, WI), g1 = G[lang + 'N'], g2 = G[lang + 'W'];
+    var done = !lag && (g1 > 0 || g2 > 0) && (!(g1 > 0) || n >= g1) && (!(g2 > 0) || nw >= g2);
+    var center = lag ? '—' : g1 > 0 ? (n >= g1 ? '✓' : 'ще ' + fmtN(g1 - n)) : (n ? fmtN(n) : '0');
+    var lines = [];
+    if (lag) lines.push('<span>дані до ' + esc(langDM(dayStr(to))) + '</span>');
+    else {
+      lines.push('<span>' + (n ? esc(fmtN(n)) + ' відп. · ' + esc(langMin(langZ(x, 1))) : 'ще не займався') + '</span>');
+      if (g2 > 0) lines.push(nw >= g2 ? '<span class="ok">✓ ' + nw + ' ' + wordsLbl(nw) + '</span>' : '<span>ще ' + (g2 - nw) + ' ' + wordsLbl(g2 - nw) + '</span>');
+      var s = S && S[lang];
+      if (s && s.total && D.pushedTo === today) lines.push(s.due > 0 ? '<span class="due">черга ' + esc(fmtN(s.due)) + '</span>' : '<span class="ok">черга чиста ✓</span>');
+    }
+    return '<div class="ln-day ln-d-' + lang + (done ? ' done' : '') + '">' +
       '<div class="ln-day-h">' + flag(lang) + LN[lang] + '</div>' +
-      langRings(lang, n, g1, nw, g2) +
-      '<div class="ln-day-s">' + (n ? esc(langMin(langZ(x, 1))) : (lag ? 'ще не прийшло' : 'ще не займався')) + '</div>' +
-      '<div class="ln-day-g">' + gl(n, g1, 'відп.') + gl(nw, g2, v3 ? 'сл.' : 'нов.') + '</div>' +
-      (nw ? (v3 ? '<button type="button" class="ln-chip lw-go" data-d="' + today + '">+' + nw + ' ' + wordsLbl(nw) + ' ›</button>' : '<span class="ln-chip">+' + nw + ' ' + wordsLbl(nw) + '</span>') : '') +
+      langRings(lang, n, g1, nw, g2, center, done) +
+      '<div class="ln-day-g">' + lines.join('') + '</div>' +
+      (nw ? '<button type="button" class="ln-chip lw-go" data-d="' + today + '">+' + nw + ' ' + wordsLbl(nw) + ' ›</button>' : '') +
     '</div>';
   };
-  /* смужка тижня пн–нд: ✓ — усі цілі дня, кружок — займався, порожньо — пропуск */
-  var wkMon = tn - (new Date(tn * 86400000).getUTCDay() + 6) % 7;
   var strip = '<div class="ln-wk">' + WD_SHORT.map(function(lbl, i){
     var dn = wkMon + i, ds = dayStr(dn), x = by[ds], c = langV(x, 'all', 0);
-    var st = dn > to ? (dn > tn ? 'fut' : 'wait') : langDayDone(x, G) && c > 0 ? 'full' : c > 0 ? 'part' : (first0 !== null && dn < first0 ? 'fut' : 'miss');
-    return '<span class="ln-wd ' + st + (ds === today ? ' today' : '') + '"><i>' + (st === 'full' ? '<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg>' : '') + '</i><small>' + lbl + '</small></span>';
+    var st = dn > to ? (dn > tn ? 'fut' : 'wait') : c > 0 && langDayDone(x, G) ? 'full' : c > 0 ? 'part' : (first0 !== null && dn < first0 ? 'fut' : 'miss');
+    return '<span class="ln-wd ' + st + (ds === today ? ' today' : '') + '"><i>' + (st === 'full' ? LANG_CK : '') + '</i><small>' + lbl + '</small></span>';
   }).join('') + '</div>';
   var goalEd = LANG.goalOpen ? '<div class="bd-goals"><div class="bd-well-h">Цілі на день · від</div><div class="bd-goals-g">' + LANG_GOALS.map(function(g){
       return '<label class="bd-f"><span>' + g[2] + '</span><div class="w-field"><input type="text" inputmode="numeric" autocomplete="off" data-lgoal="' + g[0] + '" value="' + (G[g[0]] || '') + '" placeholder="—"></div></label>';
     }).join('') + '</div><div class="bd-goals-a"><button type="button" class="btn" id="lnGoalsX">Скасувати</button><button type="button" class="btn pri" id="lnGoalsOk">Зберегти</button></div>' +
     '<div class="pg-cap" id="lnGoalsMsg">Порожнє поле — без цілі.</div></div>' : '';
-  var todayHtml = '<div class="panel">' +
-    '<div class="lbl-row"><span class="lbl">Сьогодні</span><span class="hint">' + (D.pushed ? esc(langWhen(D.pushed)) + ' · ' : '') + '<button type="button" class="link" id="lnGoalsBtn">Цілі</button></span></div>' +
+  var todayNone = !lag && !(langV(t, 'all', 0) > 0);
+  var todayHtml = '<div class="panel ln-top">' +
+    '<div class="ln-top-h"><b>Сьогодні</b>' +
+      '<span class="ln-streak' + (streak ? '' : ' off') + (todayNone && streak ? ' wait' : '') + '" title="днів поспіль">' + LANG_FLAME + '<b>' + streak + '</b><small>' + plural(streak, 'день', 'дні', 'днів') + '</small></span>' +
+      '<span class="hint">' + (D.pushed ? '<span title="остання синхронізація Anki">' + esc(langWhen(D.pushed).replace(/^сьогодні, /, '')) + '</span> · ' : '') + '<button type="button" class="link" id="lnGoalsBtn">Цілі</button>' + whyBtn('lnToday') + '</span></div>' +
+    (todayNone && streak ? '<div class="ln-nudge">Сьогодні ще без Anki — серія ' + streak + ' ' + plural(streak, 'день', 'дні', 'днів') + ' чекає</div>' : '') +
     '<div class="ln-days">' + dayCol('es') + dayCol('en') + '</div>' + strip + goalEd +
-    (lag ? '<div class="ln-lag">Дані до ' + esc(fmtDate(dayStr(to))) + ' — свіжі прийдуть після синхронізації Anki на ПК</div>' : '') +
+    (lag ? '<div class="ln-lag">Свіжі дані прийдуть після синхронізації Anki на ПК</div>' : '') +
+    '<div class="ln-why' + whyCls('lnToday') + '">' +
+      '<p><b>Кільця</b>: зовнішнє — відповіді, внутрішнє — нові слова, обидва від твоєї цілі; у центрі — скільки лишилось, ✓ — усі цілі дня. Без цілі — у центрі просто відповіді.</p>' +
+      '<p><b>Черга</b> — скільки повторень Anki чекає на момент останньої синхронізації. <b>Серія</b> — дні поспіль з хоча б однією відповіддю; поки сьогодні не займався, рахується до вчора.</p>' +
+      '<p><b>Тиждень</b>: ✓ — виконав усі задані цілі дня, світлий кружок — займався, сірий — пропуск.</p></div>' +
   '</div>';
 
-  /* ── Словник: скільки слів уже вивчаєш, ріст від першого дня, наступна позначка, серія ── */
-  var streakAll = langStreak(by, 'all', to), bestAll = Math.max(langBest(by, 'all'), streakAll);
-  var wTot = { es: 0, en: 0 };
-  ['es', 'en'].forEach(function(lang){
-    var s = S && S[lang];
-    wTot[lang] = s && s.notesSeen != null ? s.notesSeen : (first0 === null ? 0 : langSum(by, lang, 9, first0, to));
-  });
-  var words = wTot.es + wTot.en, heroHtml = '';
+  /* ── 2. Слово дня + дні з новими словами (торкнись — усі слова дня з обох сторін) ── */
+  var wodHtml = '', wodDay = null;
   if (v3 && first0 !== null){
-    var nextM = LANG_MS.filter(function(m){ return m > words; })[0], prevM = LANG_MS.filter(function(m){ return m <= words; }).pop() || 0;
-    var pa = Math.max(first0, to - 13), pDays = to - pa + 1, pace = langSum(by, 'all', 9, pa, to) / pDays;
-    var eta = nextM && pace > 0 ? Math.ceil((nextM - words) / pace) : null;
-    var todayNone = !(langV(t, 'all', 0) > 0) && !lag;
-    heroHtml = '<div class="panel ln-hero">' +
-      '<div class="ln-hero-top"><div><div class="ln-hero-l">Словник' + whyBtn('lnHero') + '</div>' +
-        '<div class="ln-hero-v">' + esc(fmtN(words)) + '<span>' + plural(words, 'слово', 'слова', 'слів') + '</span></div>' +
-        '<div class="ln-hero-s"><span>' + flag('es') + esc(fmtN(wTot.es)) + '</span><span>' + flag('en') + esc(fmtN(wTot.en)) + '</span></div></div>' +
-        '<div class="ln-streak' + (streakAll ? '' : ' off') + (todayNone && streakAll ? ' wait' : '') + '">' + LANG_FLAME + '<b>' + streakAll + '</b><small>' + plural(streakAll, 'день', 'дні', 'днів') + '<br>поспіль</small></div></div>' +
-      langWordsChart(by, first0, to) +
-      (nextM ? '<div class="ln-ms-n"><div class="ln-ms-h"><span>до <b>' + esc(fmtN(nextM)) + '</b> слів — ще ' + esc(fmtN(nextM - words)) + '</span>' +
-          (eta ? '<span>≈ ' + esc(fmtN(eta)) + ' ' + plural(eta, 'день', 'дні', 'днів') + '</span>' : '') + '</div>' +
-          '<div class="ln-ms-b"><i style="width:' + ((words - prevM) / (nextM - prevM) * 100).toFixed(1) + '%"></i></div></div>' : '') +
-      (todayNone && streakAll ? '<div class="ln-hero-w">Сьогодні ще не займався — серія ' + streakAll + ' ' + plural(streakAll, 'день', 'дні', 'днів') + ' чекає</div>' : '') +
-      '<div class="ln-why' + whyCls('lnHero') + '">' +
-        '<p><b>Слова</b> — нотатки, на які ти відповів хоч раз (слово «зі зворотною карткою» — одне, хоч карток дві). Графік — як вони накопичувались від першого дня.</p>' +
-        '<p><b>До позначки</b> — скільки лишилось до наступної круглої цифри; «≈ днів» — за темпом нових слів за останні 14 днів (пропущені дні теж у знаменнику).</p>' +
-        '<p><b>Серія</b> — дні поспіль з хоча б однією відповіддю в будь-якій мові. Поки сьогодні не займався, серія рахується до вчора й не обривається.</p></div>' +
-    '</div>';
-  }
-  /* ── Досягнення: 4 сходинки; на екрані — остання взята і скільки до наступної ── */
-  var achHtml = '';
-  if (first0 !== null){
-    var aTot = langSum(by, 'all', 0, first0, to), hTot = langSum(by, 'all', 1, first0, to) / 60;
-    var vals = { w: words, s: bestAll, a: aTot, h: hTot }, gotAll = 0, allN = 0;
-    var tiles = LANG_ACH.filter(function(L){ return L[0] !== 'w' || v3; }).map(function(L){
-      var v = vals[L[0]], A = langAch(L[2], v);
-      gotAll += A.got; allN += L[2].length;
-      var vTxt = L[0] === 'h' ? (Math.floor(v * 10) / 10).toString().replace('.', ',') : fmtN(Math.floor(v));
-      var left = A.next != null ? A.next - v : 0, leftTxt = L[0] === 'h' ? (Math.ceil(left * 10) / 10).toString().replace('.', ',') : fmtN(Math.ceil(left));
-      return '<div class="ln-ach' + (A.got ? ' got' : '') + '">' +
-        '<div class="ln-medal l' + Math.min(A.got, 8) + '"><span>' + (A.last == null ? '·' : A.last >= 1000 ? (A.last / 1000).toString().replace('.', ',') + 'k' : A.last) + '</span></div>' +
-        '<div class="ln-ach-t"><b>' + L[1] + '</b><span>' + esc(vTxt) + ' ' + esc(L[3](Math.floor(v))) + '</span>' +
-          (A.next != null ? '<div class="ln-ms-b sm"><i style="width:' + ((v - A.prev) / (A.next - A.prev) * 100).toFixed(1) + '%"></i></div>' +
-            '<em>ще ' + esc(leftTxt).replace(/\s/g, '\u00a0') + ' до ' + esc(fmtN(A.next)).replace(/\s/g, '\u00a0') + '</em>' : '<em>усі сходинки взято ✓</em>') + '</div></div>';
-    }).join('');
-    achHtml = '<div class="section"><div class="lbl-row"><span class="lbl">Досягнення' + whyBtn('lnAch') + '</span><span class="hint">' + gotAll + ' з ' + allN + '</span></div>' +
-      '<div class="panel"><div class="ln-achs">' + tiles + '</div>' +
-      '<div class="ln-why' + whyCls('lnAch') + '"><p>Медаль — остання взята сходинка, число на ній — її поріг. Слова — як у «Словнику»; серія — найдовша за весь час; відповіді й час — сума з Anki від першого дня (час — з журналу відповідей Anki).</p></div></div></div>';
-  }
-
-  /* ── Нові слова по днях: торкнись дня — список слів з обох сторін картки ── */
-  var wordsHtml = '';
-  if (v3 && first0 !== null){
-    var span = 7 + (LANG.wMore || 0) * 14, rows = [], lo = Math.max(first0, to - span + 1);
-    for (var k = to; k >= lo; k--){
+    var chips = [];
+    for (var k = to; k >= Math.max(first0, to - 20); k--){
       var ds = dayStr(k), xe = langZ(by[ds] && by[ds].es, 9), xn = langZ(by[ds] && by[ds].en, 9);
       if (!(xe + xn)) continue;
-      rows.push('<button type="button" class="lw-day lw-go" data-d="' + ds + '"><b>' + esc(langDayName(ds)) + '</b>' +
-        (xe ? '<span class="lw-c">' + flag('es') + xe + '</span>' : '') + (xn ? '<span class="lw-c">' + flag('en') + xn + '</span>' : '') + ICO.chev + '</button>');
+      if (!wodDay) wodDay = ds;
+      chips.push('<button type="button" class="ln-dc lw-go" data-d="' + ds + '"><b>' + esc(k === tn ? 'сьогодні' : k === tn - 1 ? 'вчора' : WD_SHORT[(new Date(k * 86400000).getUTCDay() + 6) % 7] + ' ' + langDM(ds)) + '</b>' +
+        '<span>' + (xe ? flag('es') + xe : '') + (xn ? (xe ? ' ' : '') + flag('en') + xn : '') + '</span></button>');
     }
-    if (rows.length) wordsHtml = '<div class="section"><div class="lbl-row"><span class="lbl">Нові слова</span><span class="hint">торкнись дня</span></div><div class="panel">' +
-      rows.join('') + (lo > first0 ? '<button type="button" class="btn lw-more" id="lnWMore">Раніше</button>' : '') + '</div></div>';
+    if (wodDay) wodHtml = '<div class="panel ln-wod"><div class="ln-wod-h"><span>Слово ' + (wodDay === today ? 'дня' : 'з ' + esc(langDM(wodDay))) + '</span><span class="hint">згадай переклад, потім відкрий</span></div>' +
+      '<div id="lnWod">' + langWodHtml(wodDay) + '</div>' +
+      '<div class="ln-dcs" aria-label="Нові слова по днях">' + chips.join('') + '</div></div>';
   }
 
-  /* ── Колоди: слова з початку, смуга карток за станом, утримання / зрілі / черга ── */
-  /* Прогноз (08.12): коли буде почато всі слова колоди при теперішньому темпі.
-     Темп — нові слова за останні 14 днів (або від першого дня з Anki), поділені на всі дні, разом з пропущеними. */
-  var langForecast = function(lang, s){
-    if (!v3 || !(s.notes > 0) || s.notesSeen == null || first0 === null) return '';
-    var left = s.notes - s.notesSeen;
-    if (left <= 0) return '<div class="ln-fc done"><span>Прогноз</span><b>усі слова почато ✓</b></div>';
-    var a = Math.max(first0, to - 13), days = to - a + 1, got = langSum(by, lang, 9, a, to), pace = got / days;
-    if (!(pace > 0)) return '<div class="ln-fc"><span>Прогноз</span><b>—</b><em>за ' + days + ' ' + plural(days, 'день', 'дні', 'днів') + ' не було нових слів</em></div>';
-    var need = Math.ceil(left / pace), end = dayStr(tn + need), yr = end.slice(0, 4) !== today.slice(0, 4);
-    var when = need <= 1 ? 'завтра' : fmtDate(end) + (yr ? ' ' + end.slice(0, 4) : '');
-    var paceTxt = pace >= 10 ? Math.round(pace) : (Math.round(pace * 10) / 10).toString().replace('.', ',');
-    return '<div class="ln-fc"><span>Колода закінчиться</span><b>≈ ' + esc(when) + '</b>' +
-      '<em>ще ' + esc(fmtN(left)) + ' ' + plural(left, 'слово', 'слова', 'слів') + ' · ' + paceTxt + ' сл./день' + (need > 1 ? ' · ' + esc(fmtN(need)) + ' ' + plural(need, 'день', 'дні', 'днів') : '') + (days < 7 ? ' · темп за ' + days + ' дн.' : '') + '</em></div>';
+  /* ── 3. Словник: почато (нотатки з хоч однією відповіддю), зрілі картки, ріст, наступна позначка ── */
+  var wTot = { es: 0, en: 0 };
+  ['es', 'en'].forEach(function(lang){ var s = S && S[lang]; wTot[lang] = s && s.notesSeen != null ? s.notesSeen : (first0 === null ? 0 : langSum(by, lang, 9, first0, to)); });
+  var words = wTot.es + wTot.en, matC = S ? ((S.es && S.es.mature) || 0) + ((S.en && S.en.mature) || 0) : 0;
+  var pa = first0 === null ? to : Math.max(first0, to - 13), pDays = to - pa + 1, pace = first0 === null ? 0 : langSum(by, 'all', 9, pa, to) / pDays;
+  var vocHtml = '';
+  if (v3 && first0 !== null){
+    var nextM = LANG_MS.filter(function(m){ return m > words; })[0];
+    var eta = nextM && pace > 0 && pDays >= 7 ? Math.ceil((nextM - words) / pace) : null;
+    vocHtml = '<div class="section"><div class="lbl-row"><span class="lbl">Словник' + whyBtn('lnHero') + '</span></div><div class="panel ln-hero">' +
+      '<div class="ln-hero-top"><div class="ln-hero-v">' + esc(fmtN(words)) + '<span>' + plural(words, 'слово', 'слова', 'слів') + ' почато</span></div>' +
+        (matC > 0 ? '<div class="ln-hero-m"><b>' + esc(fmtN(matC)) + '</b><span>зрілих карток</span></div>' : '') + '</div>' +
+      '<div class="ln-hero-s"><span>' + flag('es') + esc(fmtN(wTot.es)) + '</span><span>' + flag('en') + esc(fmtN(wTot.en)) + '</span></div>' +
+      langWordsChart(by, first0, to) +
+      (nextM ? '<div class="ln-ms-n"><div class="ln-ms-h"><span>до <b>' + esc(fmtN(nextM)) + '</b> — ще ' + esc(fmtN(nextM - words)) + '</span>' + (eta ? '<span>' + esc(langRoughWhen(eta, tn)) + '</span>' : '') + '</div>' +
+        '<div class="ln-split"><i class="es" style="width:' + (wTot.es / nextM * 100).toFixed(1) + '%"></i><i class="en" style="width:' + (wTot.en / nextM * 100).toFixed(1) + '%"></i></div></div>' : '') +
+      '<div class="ln-why' + whyCls('lnHero') + '">' +
+        '<p><b>Почато</b> — слова (нотатки), на які ти відповів хоч раз; слово «зі зворотною карткою» — одне, хоч карток дві. Це не «вивчено назавжди»: закріплення видно за зрілими картками.</p>' +
+        '<p><b>Зрілі картки</b> — інтервал від 21 дня (як у статистиці Anki); з\'являються через кілька тижнів занять.</p>' +
+        '<p><b>До позначки</b> — скільки лишилось до наступної круглої цифри; час — за темпом нових слів за 14 днів, показується лише з 7+ днями даних і округлено.</p></div>' +
+    '</div></div>';
+  }
+
+  /* ── 4. Тиждень: лише завершені дні (сьогодні — у «Сьогодні»), у понеділок — підсумок минулого ── */
+  var cEnd = lag ? to : tn - 1, recap = cEnd < wkMon, wA = recap ? wkMon - 7 : wkMon, wB = recap ? wkMon - 1 : cEnd, len = wB - wA + 1;
+  var cmpOk = first0 !== null && first0 <= wA - 7;
+  var act = function(a, b){ var n = 0; for (var k = a; k <= b; k++) if (langV(by[dayStr(k)], 'all', 0) > 0) n++; return n; };
+  var wv = function(i, a, b){ return langSum(by, 'all', i, a, b); };
+  var wm = function(v, prev, lbl, f){
+    return '<div class="ln-m"><b>' + esc(f(v)) + (cmpOk && prev != null ? langDd(prev, v) : '') + '</b><span>' + lbl + '</span></div>';
   };
-  var deckHtml = '';
+  var weekHtml = '';
+  if (first0 !== null && wB >= wA && first0 <= wB){   // тиждень, у якому ще не почав, не показуємо нулями
+    var dLbl = len >= 7 ? 'пн–нд' : len === 1 ? WD_SHORT[0].toLowerCase() : WD_SHORT[0].toLowerCase() + '–' + WD_SHORT[len - 1].toLowerCase();
+    var chart = langChart(by, tn, Math.max(7, Math.min(14, tn - first0 + 1)));
+    weekHtml = '<div class="section"><div class="lbl-row"><span class="lbl">' + (recap ? 'Минулий тиждень' : 'Цей тиждень') + '</span>' +
+        '<span class="hint">' + esc(dLbl) + (recap ? '' : ', без сьогодні') + (cmpOk ? ' · ▲▼ ті самі дні раніше' : '') + '</span></div><div class="panel">' +
+      '<div class="ln-ms ln-ms-4">' +
+        wm(wv(0, wA, wB), cmpOk ? wv(0, wA - 7, wB - 7) : null, 'відповідей', fmtN) +
+        wm(wv(1, wA, wB), cmpOk ? wv(1, wA - 7, wB - 7) : null, 'хвилин', function(v){ return fmtN(Math.round(v)); }) +
+        wm(wv(WI, wA, wB), cmpOk ? wv(WI, wA - 7, wB - 7) : null, v3 ? 'нових слів' : 'нових карток', fmtN) +
+        '<div class="ln-m"><b>' + act(wA, wB) + '<small>/' + len + '</small></b><span>днів з Anki</span></div></div>' +
+      (chart ? '<div class="ln-ch">' + chart + '</div><div class="bd-leg ln-leg"><span><i class="lg-sq ln-es"></i>іспанська</span><span><i class="lg-sq ln-en"></i>англійська</span><span class="ln-leg-r">відповіді по днях</span></div>' : '') +
+    '</div></div>';
+  }
+
+  /* ── 5. Рекорди й досягнення ── */
+  var recHtml = '';
+  if (first0 !== null){
+    var dayMax = function(i, upTo){ var m = 0, d = null; for (var k = first0; k <= upTo; k++){ var v = langV(by[dayStr(k)], 'all', i); if (v > m){ m = v; d = k; } } return { v: m, d: d }; };
+    var wkMax = function(upTo){ var m = 0, d = null, s0 = first0 - (new Date(first0 * 86400000).getUTCDay() + 6) % 7;
+      for (var a = s0; a <= upTo; a += 7){ var v = langSum(by, 'all', WI, a, Math.min(a + 6, upTo)); if (v > m){ m = v; d = a; } } return { v: m, d: d }; };
+    var hist = to - first0 >= 2;   // рекорд «сьогодні» має сенс лише з історією
+    var recT = function(lbl, cur, prev, unit, when){
+      var isNew = hist && cur.d === to && cur.v > prev.v && prev.v > 0;
+      return '<div class="ln-rec' + (isNew ? ' new' : '') + '"><b>' + esc(fmtN(cur.v)) + '</b><span>' + lbl + '</span><em>' + (isNew ? 'новий рекорд!' : cur.d != null ? esc(when(cur.d)) : '—') + '</em></div>';
+    };
+    var dW = dayMax(WI, to), dWp = dayMax(WI, to - 1), dA = dayMax(0, to), dAp = dayMax(0, to - 1), bw = wkMax(to), bwp = wkMax(to - 1);
+    var aTot = langSum(by, 'all', 0, first0, to), hTot = langSum(by, 'all', 1, first0, to) / 60;
+    var vals = { w: words, s: best, a: aTot, h: hTot }, gotAll = 0, allN = 0, nearest = null, seen = {};
+    try { seen = JSON.parse(store('LangAchSeen') || '{}') || {}; } catch (e) {}
+    var fresh = [];
+    var medals = LANG_ACH.filter(function(L){ return L[0] !== 'w' || v3; }).map(function(L){
+      var v = vals[L[0]], A = langAch(L[2], v);
+      gotAll += A.got; allN += L[2].length;
+      if (A.next != null){ var pr = (v - A.prev) / (A.next - A.prev); if (!nearest || pr > nearest.pr) nearest = { pr: pr, L: L, A: A, v: v }; }
+      if (seen[L[0]] != null && A.got > seen[L[0]]) fresh.push(L[1] + ' · ' + fmtN(A.last) + ' ' + L[3]);
+      var vTxt = L[0] === 'h' ? (Math.floor(v * 10) / 10).toString().replace('.', ',') : langK(Math.floor(v));
+      return '<div class="ln-md' + (A.got ? ' got' : '') + '"><div class="ln-medal t' + Math.min(4, Math.ceil(A.got / 2)) + '"><span>' + (A.last == null ? '·' : esc(langK(A.last))) + '</span></div>' +
+        '<b>' + esc(vTxt) + ' ' + L[3] + '</b><small>' + L[1] + '</small></div>';
+    }).join('');
+    if (!LANG.achNew && fresh.length) LANG.achNew = fresh;
+    var nowSeen = {}; LANG_ACH.forEach(function(L){ nowSeen[L[0]] = langAch(L[2], vals[L[0]]).got; });
+    try { store('LangAchSeen', JSON.stringify(nowSeen)); } catch (e) {}
+    var nextLine = nearest ? '<div class="ln-next"><div class="ln-ms-h"><span>Далі: <b>' + esc(nearest.L[1]) + ' ' + esc(fmtN(nearest.A.next)) + ' ' + nearest.L[3] + '</b></span>' +
+        '<span>ще ' + esc(nbsp(nearest.L[0] === 'h' ? (Math.ceil((nearest.A.next - nearest.v) * 10) / 10).toString().replace('.', ',') : fmtN(Math.ceil(nearest.A.next - nearest.v)))) + '</span></div>' +
+        '<div class="ln-ms-b"><i style="width:' + (nearest.pr * 100).toFixed(1) + '%"></i></div></div>' : '';
+    recHtml = '<div class="section"><div class="lbl-row"><span class="lbl">Рекорди й досягнення' + whyBtn('lnAch') + '</span><span class="hint">медалей ' + gotAll + ' з ' + allN + '</span></div><div class="panel">' +
+      (LANG.achNew ? '<div class="ln-fresh">' + LANG_FLAME + '<span>Нове досягнення: <b>' + esc(LANG.achNew.join(', ')) + '</b></span></div>' : '') +
+      '<div class="ln-recs">' +
+        (v3 ? recT('слів за день', dW, dWp, '', function(d){ return langDM(dayStr(d)); }) : '') +
+        recT('відповідей за день', dA, dAp, '', function(d){ return langDM(dayStr(d)); }) +
+        (v3 ? recT('слів за тиждень', bw, bwp, '', function(d){ return 'тиждень ' + langDM(dayStr(d)); }) : '') +
+        '<div class="ln-rec' + (hist && streak === best && streak > 2 && langBest(by, 'all') <= streak ? ' new' : '') + '"><b>' + best + '</b><span>днів поспіль</span><em>' + (streak === best && best > 0 ? 'триває' : 'зараз ' + streak) + '</em></div>' +
+      '</div>' +
+      (gotAll ? '<div class="ln-mds">' + medals + '</div>' : '') + nextLine +
+      '<div class="ln-why' + whyCls('lnAch') + '"><p><b>Рекорди</b> — найкращий день і тиждень (пн–нд) за весь час; «новий рекорд!» — коли останній день побив попередній найкращий.</p>' +
+        '<p><b>Медалі</b> — сходинки за словами, найдовшою серією, відповідями й часом (час — з журналу відповідей Anki). На медалі — поріг останньої взятої сходинки; колір росте: бронза → срібло → золото → діамант. «Далі» — сходинка, до якої найближче.</p></div>' +
+    '</div></div>';
+  }
+
+  /* ── 6. Пам'ять: утримання по тижнях, колоди (стан карток, утримання за 30 днів, завтра, прогноз) ── */
+  var memHtml = '';
   if (S){
-    var ms = function(v, lbl, cls){ return '<div class="ln-m' + (cls ? ' ' + cls : '') + '"><b>' + v + '</b><span>' + lbl + '</span></div>'; };
-    deckHtml = ['es', 'en'].map(function(lang){
+    var ms = function(v, lbl, cls){ return '<div class="ln-m' + (cls ? ' ' + cls : '') + (String(v).length > 8 ? ' ln-long' : '') + '"><b>' + v + '</b><span>' + lbl + '</span></div>'; };
+    var decks = ['es', 'en'].map(function(lang){
       var s = S[lang]; if (!s || !s.total) return '';
       var pc = function(n){ return (n / s.total * 100).toFixed(2) + '%'; };
-      var r30 = langRet(by, lang, to - 29, to), rAll = langRet(by, lang, first0 === null ? to : first0, to);
-      var rr = r30.n ? r30 : rAll, ret;
-      if (!rr.n) ret = ms('—', 'утримання', 'mute');
-      else if (rr.n < LANG_RET_MIN) ret = ms('≈' + Math.round(rr.p) + '%', 'утримання', 'mute');
-      else ret = ms(Math.round(rr.p) + '%', 'утримання', langZone(rr.p).c);
-      var q = s.due > 0 ? ms(esc(fmtN(s.due)), s.over ? 'прострочено ' + esc(fmtN(s.over)) : 'чекає сьогодні', 'lo') : ms(esc(fmtN((s.fc || [])[0] || 0)), 'завтра');
-      var words = s.notesSeen != null ? s.notesSeen : null;
+      var r30 = langRet(by, lang, to - 29, to), ret;
+      if (!r30.n) ret = ms('—', 'утримання', 'mute');
+      else if (r30.n < LANG_RET_MIN) ret = ms('≈' + Math.round(r30.p) + '%', 'утримання', 'mute');
+      else ret = ms(Math.round(r30.p) + '%', 'утримання', langZone(r30.p).c);
+      var tomorrow = ms(esc(fmtN((s.fc || [])[0] || 0)), 'завтра');
+      var left = s.notes - (s.notesSeen || 0), lp = first0 === null ? 0 : langSum(by, lang, 9, pa, to) / pDays;
+      var fc = !v3 || !(s.notes > 0) ? '' : left <= 0 ? ms('✓', 'усі почато', 'ok') : lp > 0 && pDays >= 7 ? ms(esc(langRoughWhen(Math.ceil(left / lp), tn).replace('≈ ', '')), 'усі нові почнеш') : '';
       return '<div class="ln-deck">' +
-        '<div class="ln-dh"><span>' + flag(lang) + LN[lang] + '</span>' +
-          (words != null ? '<span><b>' + esc(fmtN(words)) + '</b> з ' + esc(fmtN(s.notes)) + ' ' + plural(s.notes, 'слова', 'слів', 'слів') + '</span>' : '') + '</div>' +
+        '<div class="ln-dh"><span>' + flag(lang) + LN[lang] + '</span>' + (s.notesSeen != null ? '<span><b>' + esc(fmtN(s.notesSeen)) + '</b> з ' + esc(fmtN(s.notes)) + ' слів</span>' : '') + '</div>' +
         '<div class="ln-bar" role="img" aria-label="Карток: зрілі ' + s.mature + ', молоді ' + s.young + ', у навчанні ' + s.learn + ', нові ' + s.new + '">' +
           '<i class="ma" style="width:' + pc(s.mature) + '"></i><i class="yo" style="width:' + pc(s.young) + '"></i><i class="le" style="width:' + pc(s.learn) + '"></i>' +
           '<i class="nw" style="width:' + pc(s.new) + '"></i><i class="su" style="width:' + pc(s.susp) + '"></i></div>' +
-        '<div class="ln-ms">' + ret + ms(esc(fmtN(s.mature)), 'зрілих карток') + q + '</div>' +
-        langForecast(lang, s) +
+        '<div class="ln-ms">' + ret + tomorrow + (s.mature > 0 ? ms(esc(fmtN(s.mature)), 'зрілих') : fc) + '</div>' +
       '</div>';
     }).join('');
-    if (deckHtml) deckHtml = '<div class="section"><div class="lbl-row"><span class="lbl">Колоди' + whyBtn('lnDeck') + '</span></div><div class="panel">' +
-      deckHtml +
+    var nW = first0 === null ? 0 : Math.min(5, Math.floor((wkMon - (first0 - (new Date(first0 * 86400000).getUTCDay() + 6) % 7)) / 7) + 1);
+    var rc = nW >= 1 ? langRetChart(by, wkMon - (nW - 1) * 7, nW, to) : '';
+    if (decks) memHtml = '<div class="section"><div class="lbl-row"><span class="lbl">Пам\'ять' + whyBtn('lnDeck') + '</span><span class="hint">ціль 80–95%</span></div><div class="panel">' +
+      (rc ? '<div class="ln-rc-h">Утримання по тижнях</div>' + rc + '<div class="bd-leg ln-leg"><span><i class="lg-sq ln-rt-ok"></i>80–95% норма</span><span><i class="lg-sq ln-rt-lo"></i>нижче</span><span><i class="lg-sq ln-rt-hi"></i>вище</span></div>' : '') +
+      decks +
       '<div class="bd-leg ln-leg"><span><i class="lg-sq ln-ma"></i>зрілі</span><span><i class="lg-sq ln-yo"></i>молоді</span><span><i class="lg-sq ln-le"></i>навчання</span><span><i class="lg-sq ln-nw"></i>нові</span></div>' +
       '<div class="ln-why' + whyCls('lnDeck') + '">' +
-        '<p><b>Слова</b> — нотатки, на які ти вже відповідав хоч раз; «зі зворотною карткою» — одне слово, дві картки.</p>' +
-        '<p><b>Смуга</b> — картки: зрілі мають інтервал від 21 дня, молоді — від 1 дня, у навчанні — ще проходять кроки, нові — не бачив.</p>' +
-        '<p><b>Утримання</b> — частка відповідей не «Знову» на повтореннях за 30 днів (перші показі й кроки навчання не рахуються). Норма 80–95%, орієнтир 90%. Нижче — бери менше нових; «≈» — поки менше ' + LANG_RET_MIN + ' повторень, число неточне.</p>' +
-        '<p><b>Завтра</b> — скільки повторень запланував Anki.</p>' +
-        '<p><b>Прогноз</b> — коли буде почато всі слова колоди, якщо брати нові в тому ж темпі: нові слова за останні 14 днів ÷ 14 (пропущені дні теж рахуються). Повторення після цього тривають ще місяці.</p>' +
-      '</div></div></div>';
-  }
-
-  /* ── Тиждень (пн–нд): три числа + стовпці відповідей за 14 днів ── */
-  var wEnd = to, wMon = wEnd - (new Date(wEnd * 86400000).getUTCDay() + 6) % 7;
-  var w = function(f2, i){ return langSum(by, f2, i, wMon, wEnd); }, pw = function(f2, i){ return langSum(by, f2, i, wMon - 7, wEnd - 7); };
-  var cmpOk = first0 !== null && first0 <= wMon - 7;
-  var dd = function(i){ return cmpOk ? langDd(pw('all', i), w('all', i)) : ''; };
-  var wm = function(v, lbl, i){ return '<div class="ln-m"><b>' + v + dd(i) + '</b><span>' + lbl + '</span></div>'; };
-  var chart = langChart(by, tn, first0 === null ? 14 : Math.max(7, Math.min(14, tn - first0 + 1)));
-  var weekHtml = '<div class="section"><div class="lbl-row"><span class="lbl">' + (wMon < tn - (new Date(tn * 86400000).getUTCDay() + 6) % 7 ? 'Минулий тиждень' : 'Цей тиждень') + '</span>' +
-      '<span class="hint">' + (cmpOk ? '▲▼ проти ' + (wEnd - wMon >= 6 ? 'тижня раніше' : (wEnd === wMon ? WD_SHORT[0].toLowerCase() : WD_SHORT[0].toLowerCase() + '–' + WD_SHORT[wEnd - wMon].toLowerCase()) + ' тижня раніше') : 'пн–нд') + '</span></div><div class="panel">' +
-    '<div class="ln-ms ln-ms-w">' + wm(esc(fmtN(w('all', 0))), plural(w('all', 0), 'відповідь', 'відповіді', 'відповідей'), 0) +
-      wm(esc(fmtN(Math.round(w('all', 1)))), 'хвилин', 1) + wm(esc(fmtN(w('all', WI))), v3 ? 'нових слів' : 'нових карток', WI) + '</div>' +
-    (chart ? '<div class="ln-ch">' + chart + '</div><div class="bd-leg ln-leg"><span><i class="lg-sq ln-es"></i>іспанська</span><span><i class="lg-sq ln-en"></i>англійська</span><span class="ln-leg-r">відповіді по днях</span></div>' : '') +
-  '</div></div>';
-
-  /* ── Регулярність ── */
-  var streak = langStreak(by, f, to), best = Math.max(langBest(by, f), streak);
-  var dow = (new Date(tn * 86400000).getUTCDay() + 6) % 7, mon = tn - dow;
-  var nWk = first0 === null ? 6 : Math.max(6, Math.min(CAL_WEEKS, Math.floor((mon - (first0 - (new Date(first0 * 86400000).getUTCDay() + 6) % 7)) / 7) + 1));
-  var start = mon - (nWk - 1) * 7, cells = [], lastMonth = -1, lastLbl = { w: -9, i: -1 };
-  for (var wk = 0; wk < nWk; wk++){
-    var wmn = start + wk * 7, ms0 = dayStr(wmn), m = +ms0.slice(5, 7) - 1;
-    if (m !== lastMonth && lastLbl.w === wk - 1) cells[lastLbl.i] = '<span class="cal-m"></span>';
-    if (m !== lastMonth) lastLbl = { w: wk, i: cells.length };
-    cells.push('<span class="cal-m">' + (m !== lastMonth ? MON_SHORT[m] : '') + '</span>');
-    lastMonth = m;
-    for (var d = 0; d < 7; d++){
-      var dn = wmn + d, ds = dayStr(dn), c = langV(by[ds], f, 0);
-      if (dn > tn){ cells.push('<span class="cal-c out"></span>'); continue; }
-      var cls = 'cal-c' + (c > 0 ? ' l' + langLevel(c) : '') + (ds === today ? ' today' : '') + (LANG.sel === ds ? ' sel' : '');
-      cells.push('<button type="button" class="' + cls + '" data-d="' + ds + '" aria-label="' + esc(fmtDate(ds)) + (c ? ', ' + c + ' відповідей' : '') + '"></button>');
-    }
-  }
-  var info = '';
-  if (LANG.sel){
-    var y = by[LANG.sel], parts = [];
-    ['es', 'en'].forEach(function(lang){
-      var v = y && y[lang]; if (!v || !v[0]) return;
-      parts.push(lang.toUpperCase() + ' ' + v[0] + ' · ' + langMin(v[1]));
-    });
-    var nwSel = v3 ? langV(y, 'all', 9) : 0;
-    info = '<b>' + WD_SHORT[(new Date(dayNum(LANG.sel) * 86400000).getUTCDay() + 6) % 7] + ', ' + esc(fmtDate(LANG.sel)) + '</b><span>' + esc(parts.length ? parts.join(' · ') : 'без Anki') + '</span>' +
-      (nwSel ? '<button type="button" class="link lw-go" data-d="' + LANG.sel + '">+' + nwSel + ' ' + wordsLbl(nwSel) + ' ›</button>' : '');
-  }
-  var n90 = 0; for (var k = tn - 89; k <= tn; k++) if (langV(by[dayStr(k)], f, 0) > 0) n90++;
-  var calHtml = '<div class="section"><div class="lbl-row"><span class="lbl">Регулярність</span>' +
-      '<div class="rng rng-s ln-f" id="lnF" role="group" aria-label="Мова">' + [['all', 'обидві'], ['es', 'ES'], ['en', 'EN']].map(function(r){
-        return '<button type="button" data-f="' + r[0] + '" class="' + (r[0] === f ? 'on' : '') + '" aria-pressed="' + (r[0] === f) + '">' + r[1] + '</button>';
-      }).join('') + '</div></div>' +
-    '<div class="panel">' +
-      '<div class="ln-ms">' +
-        '<div class="ln-m"><b>' + streak + '</b><span>' + plural(streak, 'день', 'дні', 'днів') + ' поспіль</span></div>' +
-        '<div class="ln-m"><b>' + best + '</b><span>найдовша серія</span></div>' +
-        '<div class="ln-m"><b>' + n90 + '</b><span>за 3 місяці</span></div></div>' +
-      '<div class="cal-grid" id="lnGrid" style="grid-template-columns:18px repeat(' + nWk + ',minmax(0,1fr)); max-width:' + (21 + nWk * 30) + 'px">' +
-        '<span></span>' + WD_SHORT.map(function(x, i){ return '<span class="cal-d">' + (i % 2 === 0 ? x : '') + '</span>'; }).join('') +
-        cells.join('') + '</div>' +
-      (info ? '<div class="cal-info" id="lnInfo">' + info + '</div>' : '') +
-      '<div class="cal-leg"><span><i style="background:var(--cal1)"></i>&lt;' + LANG_LV[0] + '</span><span><i style="background:var(--cal2)"></i>' + LANG_LV[0] + '+</span>' +
-        '<span><i style="background:var(--cal3)"></i>' + LANG_LV[1] + '+</span><span><i style="background:var(--cal4)"></i>' + LANG_LV[2] + '+ відповідей</span></div>' +
+        '<p><b>Утримання</b> — частка відповідей не «Знову» на повтореннях (перші показі й кроки навчання не рахуються). Anki/FSRS за замовчуванням цілиться в 90 %; 80–95 % — робочий діапазон: нижче — забагато нових або закороткі інтервали, вище — повторюєш те, що й так пам\'ятаєш. У таблиці — утримання за кожен тиждень (пн–нд; дата — понеділок, «цей» — поточний): зелене — у нормі, бурштинове — нижче, синє — вище; блідо й «≈» — менше ' + LANG_RET_MIN + ' повторень за тиждень, «—» — повторень не було. «≈» біля утримання колоди — те саме за 30 днів.</p>' +
+        '<p><b>Смуга</b> — картки колоди: зрілі (інтервал від 21 дня), молоді, у навчанні, нові. <b>Завтра</b> — скільки повторень запланував Anki.</p>' +
+        '<p><b>Усі нові почнеш</b> — коли при теперішньому темпі (нові слова за 14 днів ÷ 14) не лишиться непочатих слів; округлено, лише з 7+ днями даних. Повторення після цього тривають.</p></div>' +
     '</div></div>';
+  }
 
-  /* ── Складні слова ── */
+  /* ── 7. Регулярність: N з M днів і календар від першого тижня (✓ — усі цілі, світлий — займався) ── */
+  var calHtml = '';
+  if (first0 !== null){
+    var M = Math.min(30, to - first0 + 1), nAct = act(to - M + 1, to);
+    var fMon = first0 - (new Date(first0 * 86400000).getUTCDay() + 6) % 7, nWk = Math.min(CAL_WEEKS, Math.floor((wkMon - fMon) / 7) + 1);
+    var start = wkMon - (nWk - 1) * 7, cells = [], lastMonth = -1;
+    for (var wk = 0; wk < nWk; wk++){
+      var wmn = start + wk * 7, m = +dayStr(wmn).slice(5, 7) - 1;
+      cells.push('<span class="cal-m">' + (m !== lastMonth ? MON_SHORT[m] : '') + '</span>');
+      lastMonth = m;
+      for (var d = 0; d < 7; d++){
+        var dn = wmn + d, ds2 = dayStr(dn), x2 = by[ds2], c = langV(x2, 'all', 0);
+        if (dn > tn || dn < first0){ cells.push('<span class="cal-c out"></span>'); continue; }
+        var st2 = dn > to ? '' : c > 0 && langDayDone(x2, G) ? ' ln-full' : c > 0 ? ' ln-act' : ' ln-miss';
+        cells.push('<button type="button" class="cal-c' + st2 + (ds2 === today ? ' today' : '') + (LANG.sel === ds2 ? ' sel' : '') + '" data-d="' + ds2 + '" aria-label="' + esc(fmtDate(ds2)) + (c ? ', ' + c + ' відповідей' : '') + '">' + (st2 === ' ln-full' ? LANG_CK : '') + '</button>');
+      }
+    }
+    var info = '';
+    if (LANG.sel){
+      var y = by[LANG.sel], parts = [];
+      ['es', 'en'].forEach(function(lang){ var v = y && y[lang]; if (!v || !v[0]) return; parts.push(lang.toUpperCase() + ' ' + v[0] + ' · ' + langMin(v[1])); });
+      var nwSel = v3 ? langV(y, 'all', 9) : 0;
+      info = '<b>' + WD_SHORT[(new Date(dayNum(LANG.sel) * 86400000).getUTCDay() + 6) % 7] + ', ' + esc(fmtDate(LANG.sel)) + '</b><span>' + esc(parts.length ? parts.join(' · ') : 'без Anki') + '</span>' +
+        (nwSel ? '<button type="button" class="link lw-go" data-d="' + LANG.sel + '">+' + nwSel + ' ' + wordsLbl(nwSel) + ' ›</button>' : '');
+    }
+    calHtml = '<div class="section"><div class="lbl-row"><span class="lbl">Регулярність</span><span class="hint">' + (M < 30 ? 'від першого дня' : 'за 30 днів') + '</span></div><div class="panel">' +
+      '<div class="ln-reg"><b>' + nAct + '</b><span>з ' + M + ' ' + plural(M, 'дня', 'днів', 'днів') + ' з Anki</span><div class="ln-ms-b"><i style="width:' + (nAct / M * 100).toFixed(1) + '%"></i></div></div>' +
+      '<div class="cal-grid ln-cal" id="lnGrid" style="grid-template-columns:18px repeat(' + nWk + ',minmax(0,1fr)); max-width:' + (21 + nWk * 36) + 'px">' +
+        '<span></span>' + WD_SHORT.map(function(x, i){ return '<span class="cal-d">' + (i % 2 === 0 ? x : '') + '</span>'; }).join('') + cells.join('') + '</div>' +
+      (info ? '<div class="cal-info" id="lnInfo">' + info + '</div>' : '') +
+      '<div class="cal-leg ln-cal-leg"><span><i class="ln-full">' + LANG_CK + '</i>усі цілі</span><span><i class="ln-act"></i>займався</span><span><i class="ln-miss"></i>пропуск</span></div>' +
+    '</div></div>';
+  }
+
+  /* ── 8. Складні слова ── */
   var hardHtml = '';
   if (S){
     hardHtml = ['es', 'en'].map(function(lang){
@@ -6326,18 +6432,21 @@ function renderLang(){
   var upd = !empty && !v3 ? '<div class="ln-upd">Онови доповнення в Anki (<code>rir_langs.ankiaddon</code>), щоб рахувались слова, утримання й стан колод</div>' : '';
 
   el('langView').innerHTML = (LANG.msg ? '<div class="ln-upd">' + esc(LANG.msg) + '</div>' : '') + setup + upd +
-    heroHtml + todayHtml + wordsHtml + achHtml + deckHtml + weekHtml + calHtml + hardHtml;
+    todayHtml + wodHtml + vocHtml + weekHtml + recHtml + memHtml + calHtml + hardHtml;
 
-  each('#lnF button', el('langView'), function(b){
-    b.addEventListener('click', function(){ LANG.f = b.getAttribute('data-f'); store('LangF', LANG.f); renderLang(); });
-  });
+  if (wodDay){
+    langWodBind(wodDay);
+    if (!LANG_W.days[wodDay] || LANG_W.pushed !== (D && D.pushed)) langWordsFor(wodDay, function(res){
+      var box = el('lnWod'); if (!box || view !== 'lang') return;
+      box.innerHTML = res ? langWodHtml(wodDay) : '<div class="pg-cap">Не вдалося завантажити слова.</div>'; langWodBind(wodDay);
+    });
+  }
   each('#lnGrid .cal-c[data-d]', el('langView'), function(b){
     b.addEventListener('click', function(){ var d = b.getAttribute('data-d'); LANG.sel = LANG.sel === d ? null : d; renderLang(); });
   });
   each('.lw-go', el('langView'), function(b){
     b.addEventListener('click', function(){ openLangWords(b.getAttribute('data-d')); });
   });
-  if (el('lnWMore')) el('lnWMore').addEventListener('click', function(){ LANG.wMore = (LANG.wMore || 0) + 1; renderLang(); });
   el('lnGoalsBtn').addEventListener('click', function(){ LANG.goalOpen = !LANG.goalOpen; renderLang(); });
   if (el('lnGoalsX')) el('lnGoalsX').addEventListener('click', function(){ LANG.goalOpen = false; renderLang(); });
   if (el('lnGoalsOk')) el('lnGoalsOk').addEventListener('click', function(){
